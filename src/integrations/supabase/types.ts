@@ -14,16 +14,885 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alerts: {
+        Row: {
+          bus_id: string | null
+          created_at: string
+          id: string
+          kind: string
+          message: string | null
+          resolved: boolean
+          school_id: string
+          trip_id: string | null
+        }
+        Insert: {
+          bus_id?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          message?: string | null
+          resolved?: boolean
+          school_id: string
+          trip_id?: string | null
+        }
+        Update: {
+          bus_id?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string | null
+          resolved?: boolean
+          school_id?: string
+          trip_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      announcements: {
+        Row: {
+          body: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          school_id: string
+          title: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          school_id: string
+          title: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          school_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json | null
+          entity: string | null
+          entity_id: string | null
+          id: number
+          school_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          entity?: string | null
+          entity_id?: string | null
+          id?: never
+          school_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json | null
+          entity?: string | null
+          entity_id?: string | null
+          id?: never
+          school_id?: string | null
+        }
+        Relationships: []
+      }
+      boarding_events: {
+        Row: {
+          bus_id: string | null
+          event: Database["public"]["Enums"]["boarding_event_type"]
+          id: string
+          method: string
+          occurred_at: string
+          recorded_by: string | null
+          student_id: string
+          trip_id: string | null
+        }
+        Insert: {
+          bus_id?: string | null
+          event: Database["public"]["Enums"]["boarding_event_type"]
+          id?: string
+          method?: string
+          occurred_at?: string
+          recorded_by?: string | null
+          student_id: string
+          trip_id?: string | null
+        }
+        Update: {
+          bus_id?: string | null
+          event?: Database["public"]["Enums"]["boarding_event_type"]
+          id?: string
+          method?: string
+          occurred_at?: string
+          recorded_by?: string | null
+          student_id?: string
+          trip_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boarding_events_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boarding_events_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boarding_events_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bus_locations: {
+        Row: {
+          bus_id: string
+          heading: number | null
+          id: number
+          lat: number
+          lng: number
+          recorded_at: string
+          speed: number | null
+          trip_id: string
+        }
+        Insert: {
+          bus_id: string
+          heading?: number | null
+          id?: never
+          lat: number
+          lng: number
+          recorded_at?: string
+          speed?: number | null
+          trip_id: string
+        }
+        Update: {
+          bus_id?: string
+          heading?: number | null
+          id?: never
+          lat?: number
+          lng?: number
+          recorded_at?: string
+          speed?: number | null
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bus_locations_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bus_locations_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buses: {
+        Row: {
+          attendant_name: string | null
+          attendant_phone: string | null
+          bus_number: string
+          capacity: number
+          created_at: string
+          driver_id: string | null
+          id: string
+          model: string | null
+          registration_number: string
+          route_id: string | null
+          school_id: string
+          speed_limit_kmh: number
+        }
+        Insert: {
+          attendant_name?: string | null
+          attendant_phone?: string | null
+          bus_number: string
+          capacity?: number
+          created_at?: string
+          driver_id?: string | null
+          id?: string
+          model?: string | null
+          registration_number: string
+          route_id?: string | null
+          school_id: string
+          speed_limit_kmh?: number
+        }
+        Update: {
+          attendant_name?: string | null
+          attendant_phone?: string | null
+          bus_number?: string
+          capacity?: number
+          created_at?: string
+          driver_id?: string | null
+          id?: string
+          model?: string | null
+          registration_number?: string
+          route_id?: string | null
+          school_id?: string
+          speed_limit_kmh?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buses_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "buses_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maintenance_records: {
+        Row: {
+          bus_id: string
+          cost: number | null
+          created_at: string
+          description: string
+          id: string
+          next_due: string | null
+          service_date: string
+        }
+        Insert: {
+          bus_id: string
+          cost?: number | null
+          created_at?: string
+          description: string
+          id?: string
+          next_due?: string | null
+          service_date?: string
+        }
+        Update: {
+          bus_id?: string
+          cost?: number | null
+          created_at?: string
+          description?: string
+          id?: string
+          next_due?: string | null
+          service_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_records_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          severity: string
+          student_id: string | null
+          title: string
+          trip_id: string | null
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          severity?: string
+          student_id?: string | null
+          title: string
+          trip_id?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          severity?: string
+          student_id?: string | null
+          title?: string
+          trip_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          licence_expiry: string | null
+          licence_number: string | null
+          location_consent: boolean
+          phone: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          licence_expiry?: string | null
+          licence_number?: string | null
+          location_consent?: boolean
+          phone?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          licence_expiry?: string | null
+          licence_number?: string | null
+          location_consent?: boolean
+          phone?: string | null
+        }
+        Relationships: []
+      }
+      routes: {
+        Row: {
+          created_at: string
+          distance_km: number | null
+          id: string
+          name: string
+          school_id: string
+        }
+        Insert: {
+          created_at?: string
+          distance_km?: number | null
+          id?: string
+          name: string
+          school_id: string
+        }
+        Update: {
+          created_at?: string
+          distance_km?: number | null
+          id?: string
+          name?: string
+          school_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routes_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      schools: {
+        Row: {
+          address: string | null
+          billing_cycle: string
+          brand_color: string | null
+          created_at: string
+          email: string | null
+          geofence_m: number
+          id: string
+          is_demo: boolean
+          lat: number
+          lng: number
+          name: string
+          phone: string | null
+          plan: string
+          status: string
+          trial_ends_at: string | null
+        }
+        Insert: {
+          address?: string | null
+          billing_cycle?: string
+          brand_color?: string | null
+          created_at?: string
+          email?: string | null
+          geofence_m?: number
+          id?: string
+          is_demo?: boolean
+          lat?: number
+          lng?: number
+          name: string
+          phone?: string | null
+          plan?: string
+          status?: string
+          trial_ends_at?: string | null
+        }
+        Update: {
+          address?: string | null
+          billing_cycle?: string
+          brand_color?: string | null
+          created_at?: string
+          email?: string | null
+          geofence_m?: number
+          id?: string
+          is_demo?: boolean
+          lat?: number
+          lng?: number
+          name?: string
+          phone?: string | null
+          plan?: string
+          status?: string
+          trial_ends_at?: string | null
+        }
+        Relationships: []
+      }
+      stops: {
+        Row: {
+          afternoon_time: string | null
+          geofence_m: number
+          id: string
+          lat: number
+          lng: number
+          morning_time: string | null
+          name: string
+          route_id: string
+          seq: number
+        }
+        Insert: {
+          afternoon_time?: string | null
+          geofence_m?: number
+          id?: string
+          lat: number
+          lng: number
+          morning_time?: string | null
+          name: string
+          route_id: string
+          seq?: number
+        }
+        Update: {
+          afternoon_time?: string | null
+          geofence_m?: number
+          id?: string
+          lat?: number
+          lng?: number
+          morning_time?: string | null
+          name?: string
+          route_id?: string
+          seq?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stops_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_guardians: {
+        Row: {
+          id: string
+          parent_id: string
+          relation: string | null
+          student_id: string
+        }
+        Insert: {
+          id?: string
+          parent_id: string
+          relation?: string | null
+          student_id: string
+        }
+        Update: {
+          id?: string
+          parent_id?: string
+          relation?: string | null
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_guardians_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      students: {
+        Row: {
+          bus_id: string | null
+          class_name: string | null
+          created_at: string
+          drop_stop_id: string | null
+          full_name: string
+          id: string
+          photo_path: string | null
+          pickup_stop_id: string | null
+          qr_token: string
+          school_id: string
+          section: string | null
+          student_code: string
+        }
+        Insert: {
+          bus_id?: string | null
+          class_name?: string | null
+          created_at?: string
+          drop_stop_id?: string | null
+          full_name: string
+          id?: string
+          photo_path?: string | null
+          pickup_stop_id?: string | null
+          qr_token?: string
+          school_id: string
+          section?: string | null
+          student_code: string
+        }
+        Update: {
+          bus_id?: string | null
+          class_name?: string | null
+          created_at?: string
+          drop_stop_id?: string | null
+          full_name?: string
+          id?: string
+          photo_path?: string | null
+          pickup_stop_id?: string | null
+          qr_token?: string
+          school_id?: string
+          section?: string | null
+          student_code?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "students_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_drop_stop_id_fkey"
+            columns: ["drop_stop_id"]
+            isOneToOne: false
+            referencedRelation: "stops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_pickup_stop_id_fkey"
+            columns: ["pickup_stop_id"]
+            isOneToOne: false
+            referencedRelation: "stops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "students_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_requests: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          message: string | null
+          school_id: string | null
+          status: string
+          subject: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string | null
+          school_id?: string | null
+          status?: string
+          subject: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string | null
+          school_id?: string | null
+          status?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_requests_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trips: {
+        Row: {
+          bus_id: string
+          delay_reason: string | null
+          direction: string
+          driver_id: string
+          ended_at: string | null
+          id: string
+          last_heading: number | null
+          last_lat: number | null
+          last_lng: number | null
+          last_speed: number | null
+          last_update_at: string | null
+          next_stop_seq: number
+          route_id: string | null
+          started_at: string
+          status: Database["public"]["Enums"]["trip_status"]
+        }
+        Insert: {
+          bus_id: string
+          delay_reason?: string | null
+          direction?: string
+          driver_id: string
+          ended_at?: string | null
+          id?: string
+          last_heading?: number | null
+          last_lat?: number | null
+          last_lng?: number | null
+          last_speed?: number | null
+          last_update_at?: string | null
+          next_stop_seq?: number
+          route_id?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["trip_status"]
+        }
+        Update: {
+          bus_id?: string
+          delay_reason?: string | null
+          direction?: string
+          driver_id?: string
+          ended_at?: string | null
+          id?: string
+          last_heading?: number | null
+          last_lat?: number | null
+          last_lng?: number | null
+          last_speed?: number | null
+          last_update_at?: string | null
+          next_stop_seq?: number
+          route_id?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["trip_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trips_bus_id_fkey"
+            columns: ["bus_id"]
+            isOneToOne: false
+            referencedRelation: "buses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_route_id_fkey"
+            columns: ["route_id"]
+            isOneToOne: false
+            referencedRelation: "routes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          school_id: string | null
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          school_id?: string | null
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          school_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bus_school: { Args: { _bus_id: string }; Returns: string }
+      can_see_route: {
+        Args: { _route_id: string; _user_id: string }
+        Returns: boolean
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      haversine_m: {
+        Args: { lat1: number; lat2: number; lng1: number; lng2: number }
+        Returns: number
+      }
+      is_bus_driver: {
+        Args: { _bus_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_guardian: {
+        Args: { _student_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_school_admin: {
+        Args: { _school_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_school_member: {
+        Args: { _school_id: string; _user_id: string }
+        Returns: boolean
+      }
+      join_demo: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: undefined
+      }
+      notify_bus_parents: {
+        Args: {
+          _body: string
+          _bus_id: string
+          _kind: string
+          _severity?: string
+          _title: string
+          _trip_id: string
+        }
+        Returns: undefined
+      }
+      notify_student_parents: {
+        Args: {
+          _body: string
+          _kind: string
+          _severity?: string
+          _student_id: string
+          _title: string
+          _trip_id: string
+        }
+        Returns: undefined
+      }
+      parent_can_see_bus: {
+        Args: { _bus_id: string; _user_id: string }
+        Returns: boolean
+      }
+      raise_sos: {
+        Args: { _bus_id: string; _message: string }
+        Returns: undefined
+      }
+      record_boarding: {
+        Args: {
+          _event: Database["public"]["Enums"]["boarding_event_type"]
+          _method?: string
+          _occurred_at?: string
+          _qr_token: string
+          _student_id: string
+        }
+        Returns: Json
+      }
+      route_school: { Args: { _route_id: string }; Returns: string }
+      student_school: { Args: { _student_id: string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "super_admin" | "school_admin" | "driver" | "parent"
+      boarding_event_type: "boarded" | "dropped" | "absent"
+      trip_status:
+        | "not_started"
+        | "on_route"
+        | "approaching_pickup"
+        | "student_picked_up"
+        | "approaching_school"
+        | "reached_school"
+        | "returning_home"
+        | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +1019,19 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["super_admin", "school_admin", "driver", "parent"],
+      boarding_event_type: ["boarded", "dropped", "absent"],
+      trip_status: [
+        "not_started",
+        "on_route",
+        "approaching_pickup",
+        "student_picked_up",
+        "approaching_school",
+        "reached_school",
+        "returning_home",
+        "completed",
+      ],
+    },
   },
 } as const

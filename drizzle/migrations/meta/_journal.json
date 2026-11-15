@@ -1,5 +1,27 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794742082426,
+      "tag": "0000_smart_school_bus_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794742110153,
+      "tag": "0001_trip_trigger_split",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794742140182,
+      "tag": "0002_photos_storage_policies",
+      "breakpoints": true
+    }
+  ]
 }
