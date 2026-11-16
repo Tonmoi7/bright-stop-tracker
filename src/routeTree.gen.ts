@@ -13,6 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as AuthenticatedDriverRouteRouteImport } from './routes/_authenticated/driver/route'
+import { Route as AuthenticatedParentRouteRouteImport } from './routes/_authenticated/parent/route'
+import { Route as AuthenticatedParentIndexRouteImport } from './routes/_authenticated/parent/index'
+import { Route as AuthenticatedParentChildrenRouteImport } from './routes/_authenticated/parent/children'
+import { Route as AuthenticatedParentNotificationsRouteImport } from './routes/_authenticated/parent/notifications'
+import { Route as AuthenticatedParentProfileRouteImport } from './routes/_authenticated/parent/profile'
+import { Route as AuthenticatedParentTrackRouteImport } from './routes/_authenticated/parent/track'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,30 +40,123 @@ const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   path: '/app',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDriverRouteRoute =
+  AuthenticatedDriverRouteRouteImport.update({
+    id: '/driver',
+    path: '/driver',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedParentRouteRoute =
+  AuthenticatedParentRouteRouteImport.update({
+    id: '/parent',
+    path: '/parent',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedParentIndexRoute =
+  AuthenticatedParentIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedParentRouteRoute,
+  } as any)
+const AuthenticatedParentChildrenRoute =
+  AuthenticatedParentChildrenRouteImport.update({
+    id: '/children',
+    path: '/children',
+    getParentRoute: () => AuthenticatedParentRouteRoute,
+  } as any)
+const AuthenticatedParentNotificationsRoute =
+  AuthenticatedParentNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedParentRouteRoute,
+  } as any)
+const AuthenticatedParentProfileRoute =
+  AuthenticatedParentProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedParentRouteRoute,
+  } as any)
+const AuthenticatedParentTrackRoute =
+  AuthenticatedParentTrackRouteImport.update({
+    id: '/track',
+    path: '/track',
+    getParentRoute: () => AuthenticatedParentRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/driver': typeof AuthenticatedDriverRouteRoute
+  '/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/app': typeof AuthenticatedAppRoute
+  '/parent/children': typeof AuthenticatedParentChildrenRoute
+  '/parent/notifications': typeof AuthenticatedParentNotificationsRoute
+  '/parent/profile': typeof AuthenticatedParentProfileRoute
+  '/parent/track': typeof AuthenticatedParentTrackRoute
+  '/parent/': typeof AuthenticatedParentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/driver': typeof AuthenticatedDriverRouteRoute
   '/app': typeof AuthenticatedAppRoute
+  '/parent/children': typeof AuthenticatedParentChildrenRoute
+  '/parent/notifications': typeof AuthenticatedParentNotificationsRoute
+  '/parent/profile': typeof AuthenticatedParentProfileRoute
+  '/parent/track': typeof AuthenticatedParentTrackRoute
+  '/parent': typeof AuthenticatedParentIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/driver': typeof AuthenticatedDriverRouteRoute
+  '/_authenticated/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRoute
+  '/_authenticated/parent/children': typeof AuthenticatedParentChildrenRoute
+  '/_authenticated/parent/notifications': typeof AuthenticatedParentNotificationsRoute
+  '/_authenticated/parent/profile': typeof AuthenticatedParentProfileRoute
+  '/_authenticated/parent/track': typeof AuthenticatedParentTrackRoute
+  '/_authenticated/parent/': typeof AuthenticatedParentIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/app'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/driver'
+    | '/parent'
+    | '/app'
+    | '/parent/children'
+    | '/parent/notifications'
+    | '/parent/profile'
+    | '/parent/track'
+    | '/parent/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/app'
-  id: '__root__' | '/' | '/_authenticated' | '/auth' | '/_authenticated/app'
+  to:
+    | '/'
+    | '/auth'
+    | '/driver'
+    | '/app'
+    | '/parent/children'
+    | '/parent/notifications'
+    | '/parent/profile'
+    | '/parent/track'
+    | '/parent'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/driver'
+    | '/_authenticated/parent'
+    | '/_authenticated/app'
+    | '/_authenticated/parent/children'
+    | '/_authenticated/parent/notifications'
+    | '/_authenticated/parent/profile'
+    | '/_authenticated/parent/track'
+    | '/_authenticated/parent/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -95,14 +195,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/driver': {
+      id: '/_authenticated/driver'
+      path: '/driver'
+      fullPath: '/driver'
+      preLoaderRoute: typeof AuthenticatedDriverRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/parent': {
+      id: '/_authenticated/parent'
+      path: '/parent'
+      fullPath: '/parent'
+      preLoaderRoute: typeof AuthenticatedParentRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/parent/': {
+      id: '/_authenticated/parent/'
+      path: '/'
+      fullPath: '/parent/'
+      preLoaderRoute: typeof AuthenticatedParentIndexRouteImport
+      parentRoute: typeof AuthenticatedParentRouteRoute
+    }
+    '/_authenticated/parent/children': {
+      id: '/_authenticated/parent/children'
+      path: '/children'
+      fullPath: '/parent/children'
+      preLoaderRoute: typeof AuthenticatedParentChildrenRouteImport
+      parentRoute: typeof AuthenticatedParentRouteRoute
+    }
+    '/_authenticated/parent/notifications': {
+      id: '/_authenticated/parent/notifications'
+      path: '/notifications'
+      fullPath: '/parent/notifications'
+      preLoaderRoute: typeof AuthenticatedParentNotificationsRouteImport
+      parentRoute: typeof AuthenticatedParentRouteRoute
+    }
+    '/_authenticated/parent/profile': {
+      id: '/_authenticated/parent/profile'
+      path: '/profile'
+      fullPath: '/parent/profile'
+      preLoaderRoute: typeof AuthenticatedParentProfileRouteImport
+      parentRoute: typeof AuthenticatedParentRouteRoute
+    }
+    '/_authenticated/parent/track': {
+      id: '/_authenticated/parent/track'
+      path: '/track'
+      fullPath: '/parent/track'
+      preLoaderRoute: typeof AuthenticatedParentTrackRouteImport
+      parentRoute: typeof AuthenticatedParentRouteRoute
+    }
   }
 }
 
+interface AuthenticatedParentRouteRouteChildren {
+  AuthenticatedParentChildrenRoute: typeof AuthenticatedParentChildrenRoute
+  AuthenticatedParentNotificationsRoute: typeof AuthenticatedParentNotificationsRoute
+  AuthenticatedParentProfileRoute: typeof AuthenticatedParentProfileRoute
+  AuthenticatedParentTrackRoute: typeof AuthenticatedParentTrackRoute
+  AuthenticatedParentIndexRoute: typeof AuthenticatedParentIndexRoute
+}
+
+const AuthenticatedParentRouteRouteChildren: AuthenticatedParentRouteRouteChildren =
+  {
+    AuthenticatedParentChildrenRoute: AuthenticatedParentChildrenRoute,
+    AuthenticatedParentNotificationsRoute:
+      AuthenticatedParentNotificationsRoute,
+    AuthenticatedParentProfileRoute: AuthenticatedParentProfileRoute,
+    AuthenticatedParentTrackRoute: AuthenticatedParentTrackRoute,
+    AuthenticatedParentIndexRoute: AuthenticatedParentIndexRoute,
+  }
+
+const AuthenticatedParentRouteRouteWithChildren =
+  AuthenticatedParentRouteRoute._addFileChildren(
+    AuthenticatedParentRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDriverRouteRoute: typeof AuthenticatedDriverRouteRoute
+  AuthenticatedParentRouteRoute: typeof AuthenticatedParentRouteRouteWithChildren
   AuthenticatedAppRoute: typeof AuthenticatedAppRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDriverRouteRoute: AuthenticatedDriverRouteRoute,
+  AuthenticatedParentRouteRoute: AuthenticatedParentRouteRouteWithChildren,
   AuthenticatedAppRoute: AuthenticatedAppRoute,
 }
 
