@@ -15,6 +15,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedDriverRouteRouteImport } from './routes/_authenticated/driver/route'
 import { Route as AuthenticatedParentRouteRouteImport } from './routes/_authenticated/parent/route'
+import { Route as AuthenticatedDriverIndexRouteImport } from './routes/_authenticated/driver/index'
+import { Route as AuthenticatedDriverHistoryRouteImport } from './routes/_authenticated/driver/history'
+import { Route as AuthenticatedDriverProfileRouteImport } from './routes/_authenticated/driver/profile'
+import { Route as AuthenticatedDriverRouteMapRouteImport } from './routes/_authenticated/driver/route-map'
+import { Route as AuthenticatedDriverStudentsRouteImport } from './routes/_authenticated/driver/students'
 import { Route as AuthenticatedParentIndexRouteImport } from './routes/_authenticated/parent/index'
 import { Route as AuthenticatedParentChildrenRouteImport } from './routes/_authenticated/parent/children'
 import { Route as AuthenticatedParentNotificationsRouteImport } from './routes/_authenticated/parent/notifications'
@@ -52,6 +57,36 @@ const AuthenticatedParentRouteRoute =
     path: '/parent',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDriverIndexRoute =
+  AuthenticatedDriverIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDriverRouteRoute,
+  } as any)
+const AuthenticatedDriverHistoryRoute =
+  AuthenticatedDriverHistoryRouteImport.update({
+    id: '/history',
+    path: '/history',
+    getParentRoute: () => AuthenticatedDriverRouteRoute,
+  } as any)
+const AuthenticatedDriverProfileRoute =
+  AuthenticatedDriverProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedDriverRouteRoute,
+  } as any)
+const AuthenticatedDriverRouteMapRoute =
+  AuthenticatedDriverRouteMapRouteImport.update({
+    id: '/route-map',
+    path: '/route-map',
+    getParentRoute: () => AuthenticatedDriverRouteRoute,
+  } as any)
+const AuthenticatedDriverStudentsRoute =
+  AuthenticatedDriverStudentsRouteImport.update({
+    id: '/students',
+    path: '/students',
+    getParentRoute: () => AuthenticatedDriverRouteRoute,
+  } as any)
 const AuthenticatedParentIndexRoute =
   AuthenticatedParentIndexRouteImport.update({
     id: '/',
@@ -86,24 +121,33 @@ const AuthenticatedParentTrackRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/driver': typeof AuthenticatedDriverRouteRoute
+  '/driver': typeof AuthenticatedDriverRouteRouteWithChildren
   '/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/app': typeof AuthenticatedAppRoute
+  '/driver/history': typeof AuthenticatedDriverHistoryRoute
+  '/driver/profile': typeof AuthenticatedDriverProfileRoute
+  '/driver/route-map': typeof AuthenticatedDriverRouteMapRoute
+  '/driver/students': typeof AuthenticatedDriverStudentsRoute
   '/parent/children': typeof AuthenticatedParentChildrenRoute
   '/parent/notifications': typeof AuthenticatedParentNotificationsRoute
   '/parent/profile': typeof AuthenticatedParentProfileRoute
   '/parent/track': typeof AuthenticatedParentTrackRoute
+  '/driver/': typeof AuthenticatedDriverIndexRoute
   '/parent/': typeof AuthenticatedParentIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/driver': typeof AuthenticatedDriverRouteRoute
   '/app': typeof AuthenticatedAppRoute
+  '/driver/history': typeof AuthenticatedDriverHistoryRoute
+  '/driver/profile': typeof AuthenticatedDriverProfileRoute
+  '/driver/route-map': typeof AuthenticatedDriverRouteMapRoute
+  '/driver/students': typeof AuthenticatedDriverStudentsRoute
   '/parent/children': typeof AuthenticatedParentChildrenRoute
   '/parent/notifications': typeof AuthenticatedParentNotificationsRoute
   '/parent/profile': typeof AuthenticatedParentProfileRoute
   '/parent/track': typeof AuthenticatedParentTrackRoute
+  '/driver': typeof AuthenticatedDriverIndexRoute
   '/parent': typeof AuthenticatedParentIndexRoute
 }
 export interface FileRoutesById {
@@ -111,13 +155,18 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/driver': typeof AuthenticatedDriverRouteRoute
+  '/_authenticated/driver': typeof AuthenticatedDriverRouteRouteWithChildren
   '/_authenticated/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRoute
+  '/_authenticated/driver/history': typeof AuthenticatedDriverHistoryRoute
+  '/_authenticated/driver/profile': typeof AuthenticatedDriverProfileRoute
+  '/_authenticated/driver/route-map': typeof AuthenticatedDriverRouteMapRoute
+  '/_authenticated/driver/students': typeof AuthenticatedDriverStudentsRoute
   '/_authenticated/parent/children': typeof AuthenticatedParentChildrenRoute
   '/_authenticated/parent/notifications': typeof AuthenticatedParentNotificationsRoute
   '/_authenticated/parent/profile': typeof AuthenticatedParentProfileRoute
   '/_authenticated/parent/track': typeof AuthenticatedParentTrackRoute
+  '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/parent/': typeof AuthenticatedParentIndexRoute
 }
 export interface FileRouteTypes {
@@ -128,21 +177,30 @@ export interface FileRouteTypes {
     | '/driver'
     | '/parent'
     | '/app'
+    | '/driver/history'
+    | '/driver/profile'
+    | '/driver/route-map'
+    | '/driver/students'
     | '/parent/children'
     | '/parent/notifications'
     | '/parent/profile'
     | '/parent/track'
+    | '/driver/'
     | '/parent/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/driver'
     | '/app'
+    | '/driver/history'
+    | '/driver/profile'
+    | '/driver/route-map'
+    | '/driver/students'
     | '/parent/children'
     | '/parent/notifications'
     | '/parent/profile'
     | '/parent/track'
+    | '/driver'
     | '/parent'
   id:
     | '__root__'
@@ -152,10 +210,15 @@ export interface FileRouteTypes {
     | '/_authenticated/driver'
     | '/_authenticated/parent'
     | '/_authenticated/app'
+    | '/_authenticated/driver/history'
+    | '/_authenticated/driver/profile'
+    | '/_authenticated/driver/route-map'
+    | '/_authenticated/driver/students'
     | '/_authenticated/parent/children'
     | '/_authenticated/parent/notifications'
     | '/_authenticated/parent/profile'
     | '/_authenticated/parent/track'
+    | '/_authenticated/driver/'
     | '/_authenticated/parent/'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +272,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedParentRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/driver/': {
+      id: '/_authenticated/driver/'
+      path: '/'
+      fullPath: '/driver/'
+      preLoaderRoute: typeof AuthenticatedDriverIndexRouteImport
+      parentRoute: typeof AuthenticatedDriverRouteRoute
+    }
+    '/_authenticated/driver/history': {
+      id: '/_authenticated/driver/history'
+      path: '/history'
+      fullPath: '/driver/history'
+      preLoaderRoute: typeof AuthenticatedDriverHistoryRouteImport
+      parentRoute: typeof AuthenticatedDriverRouteRoute
+    }
+    '/_authenticated/driver/profile': {
+      id: '/_authenticated/driver/profile'
+      path: '/profile'
+      fullPath: '/driver/profile'
+      preLoaderRoute: typeof AuthenticatedDriverProfileRouteImport
+      parentRoute: typeof AuthenticatedDriverRouteRoute
+    }
+    '/_authenticated/driver/route-map': {
+      id: '/_authenticated/driver/route-map'
+      path: '/route-map'
+      fullPath: '/driver/route-map'
+      preLoaderRoute: typeof AuthenticatedDriverRouteMapRouteImport
+      parentRoute: typeof AuthenticatedDriverRouteRoute
+    }
+    '/_authenticated/driver/students': {
+      id: '/_authenticated/driver/students'
+      path: '/students'
+      fullPath: '/driver/students'
+      preLoaderRoute: typeof AuthenticatedDriverStudentsRouteImport
+      parentRoute: typeof AuthenticatedDriverRouteRoute
+    }
     '/_authenticated/parent/': {
       id: '/_authenticated/parent/'
       path: '/'
@@ -247,6 +345,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedDriverRouteRouteChildren {
+  AuthenticatedDriverHistoryRoute: typeof AuthenticatedDriverHistoryRoute
+  AuthenticatedDriverProfileRoute: typeof AuthenticatedDriverProfileRoute
+  AuthenticatedDriverRouteMapRoute: typeof AuthenticatedDriverRouteMapRoute
+  AuthenticatedDriverStudentsRoute: typeof AuthenticatedDriverStudentsRoute
+  AuthenticatedDriverIndexRoute: typeof AuthenticatedDriverIndexRoute
+}
+
+const AuthenticatedDriverRouteRouteChildren: AuthenticatedDriverRouteRouteChildren =
+  {
+    AuthenticatedDriverHistoryRoute: AuthenticatedDriverHistoryRoute,
+    AuthenticatedDriverProfileRoute: AuthenticatedDriverProfileRoute,
+    AuthenticatedDriverRouteMapRoute: AuthenticatedDriverRouteMapRoute,
+    AuthenticatedDriverStudentsRoute: AuthenticatedDriverStudentsRoute,
+    AuthenticatedDriverIndexRoute: AuthenticatedDriverIndexRoute,
+  }
+
+const AuthenticatedDriverRouteRouteWithChildren =
+  AuthenticatedDriverRouteRoute._addFileChildren(
+    AuthenticatedDriverRouteRouteChildren,
+  )
+
 interface AuthenticatedParentRouteRouteChildren {
   AuthenticatedParentChildrenRoute: typeof AuthenticatedParentChildrenRoute
   AuthenticatedParentNotificationsRoute: typeof AuthenticatedParentNotificationsRoute
@@ -271,13 +391,13 @@ const AuthenticatedParentRouteRouteWithChildren =
   )
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedDriverRouteRoute: typeof AuthenticatedDriverRouteRoute
+  AuthenticatedDriverRouteRoute: typeof AuthenticatedDriverRouteRouteWithChildren
   AuthenticatedParentRouteRoute: typeof AuthenticatedParentRouteRouteWithChildren
   AuthenticatedAppRoute: typeof AuthenticatedAppRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedDriverRouteRoute: AuthenticatedDriverRouteRoute,
+  AuthenticatedDriverRouteRoute: AuthenticatedDriverRouteRouteWithChildren,
   AuthenticatedParentRouteRoute: AuthenticatedParentRouteRouteWithChildren,
   AuthenticatedAppRoute: AuthenticatedAppRoute,
 }

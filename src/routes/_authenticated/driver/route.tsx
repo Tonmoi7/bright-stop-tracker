@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/driver")({
 
 const NAV: NavItem[] = [
   { to: "/driver", label: "Dashboard", icon: <LayoutDashboard />, exact: true },
-  { to: "/driver/route", label: "My Route", icon: <Map /> },
+  { to: "/driver/route-map", label: "My Route", icon: <Map /> },
   { to: "/driver/students", label: "Students", icon: <Users /> },
   { to: "/driver/history", label: "History", icon: <History /> },
   { to: "/driver/profile", label: "Profile", icon: <User /> },
