@@ -37,13 +37,13 @@ function DriverHome() {
       qc.invalidateQueries({ queryKey: ["me"] });
     }
     const { error } = await supabase.from("trips").insert({ bus_id: bus!.id, route_id: bus!.route_id, driver_id: me!.user.id, direction });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Trip started — sharing location");
     qc.invalidateQueries({ queryKey: ["active-trip"] });
   }
   async function end() {
     const { error } = await supabase.from("trips").update({ ended_at: new Date().toISOString() }).eq("id", trip!.id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Trip ended — location sharing stopped");
     qc.invalidateQueries({ queryKey: ["active-trip"] });
   }

@@ -28,20 +28,38 @@ export function formatDistance(m: number): string {
 
 /** Interpolate along a polyline; t in [0,1]. */
 export function pointAlong(path: LatLng[], t: number): LatLng {
-  if (path.length === 1) return path[0];
-  const segs = path.slice(1).map((p, i) => haversineM(path[i], p));
+  if (path.length === 1) return path[0]!;
+  const segs = path.slice(1).map((p, i) => haversineM(path[i]!, p));
   const total = segs.reduce((a, b) => a + b, 0);
   let target = Math.min(1, Math.max(0, t)) * total;
   for (let i = 0; i < segs.length; i++) {
-    if (target <= segs[i]) {
-      const f = segs[i] === 0 ? 0 : target / segs[i];
-      return { lat: path[i].lat + (path[i + 1].lat - path[i].lat) * f, lng: path[i].lng + (path[i + 1].lng - path[i].lng) * f };
+    const seg = segs[i]!;
+    const a = path[i]!;
+    const b = path[i + 1]!;
+    if (target <= seg) {
+      const f = seg === 0 ? 0 : target / seg;
+      return { lat: a.lat + (b.lat - a.lat) * f, lng: a.lng + (b.lng - a.lng) * f };
     }
-    target -= segs[i];
+    target -= seg;
   }
-  return path[path.length - 1];
+  return path[path.length - 1]!;
 }
 
 export function pathLengthM(path: LatLng[]): number {
-  return path.slice(1).reduce((s, p, i) => s + haversineM(path[i], p), 0);
+  return path.slice(1).reduce((s, p, i) => s + haversineM(path[i]!, p), 0);
 }
+
+/** Nearest-neighbour order starting from the stop farthest from school, ending at school. */
+export function optimizeOrder<T extends LatLng>(stops: T[], school: LatLng): T[] {
+  if (stops.length < 3) return stops;
+  const left = [...stops];
+  left.sort((a, b) => haversineM(b, school) - haversineM(a, school));
+  const out = [left.shift()!];
+  while (left.length) {
+    const cur = out[out.length - 1]!;
+    left.sort((a, b) => haversineM(cur, a) - haversineM(cur, b));
+    out.push(left.shift()!);
+  }
+  return out;
+}
+

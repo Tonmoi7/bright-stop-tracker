@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, MousePointerClick, Plus, Sparkles, Trash2 } from "l
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useRoutes, useSchool, useSchoolId } from "@/lib/admin";
-import { haversineM, pathLengthM, type LatLng } from "@/lib/geo";
+import { optimizeOrder, pathLengthM, type LatLng } from "@/lib/geo";
 import { BusMap } from "@/components/app/BusMap";
 import { PageHeader, Panel } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
@@ -15,20 +15,6 @@ export const Route = createFileRoute("/_authenticated/admin/routes")({
   head: () => ({ meta: [{ title: "Routes – School Admin" }, { name: "description", content: "Design bus routes and stops on the map." }] }),
   component: Routes,
 });
-
-/** Nearest-neighbour order starting from the stop farthest from school, ending at school. */
-export function optimizeOrder<T extends LatLng>(stops: T[], school: LatLng): T[] {
-  if (stops.length < 3) return stops;
-  const left = [...stops];
-  left.sort((a, b) => haversineM(b, school) - haversineM(a, school));
-  const out = [left.shift()!];
-  while (left.length) {
-    const cur = out[out.length - 1];
-    left.sort((a, b) => haversineM(cur, a) - haversineM(cur, b));
-    out.push(left.shift()!);
-  }
-  return out;
-}
 
 function Routes() {
   const sid = useSchoolId();
@@ -44,7 +30,7 @@ function Routes() {
   async function createRoute() {
     if (!newName) return;
     const { data, error } = await supabase.from("routes").insert({ name: newName, school_id: sid! }).select().single();
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     setNewName("");
     setActive(data.id);
     refresh();
@@ -98,8 +84,8 @@ function Routes() {
                 <div className="flex items-center gap-2">
                   <span className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{s.seq}</span>
                   <span className="flex-1 text-sm font-medium">{s.name}</span>
-                  <button aria-label="Up" disabled={i === 0} onClick={() => { const ids = route.stops.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; reorder(ids); }}><ArrowUp className="size-4" /></button>
-                  <button aria-label="Down" disabled={i === route.stops.length - 1} onClick={() => { const ids = route.stops.map((x) => x.id); [ids[i + 1], ids[i]] = [ids[i], ids[i + 1]]; reorder(ids); }}><ArrowDown className="size-4" /></button>
+                  <button aria-label="Up" disabled={i === 0} onClick={() => { const ids = route.stops.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i]!, ids[i - 1]!]; reorder(ids); }}><ArrowUp className="size-4" /></button>
+                  <button aria-label="Down" disabled={i === route.stops.length - 1} onClick={() => { const ids = route.stops.map((x) => x.id); [ids[i + 1], ids[i]] = [ids[i]!, ids[i + 1]!]; reorder(ids); }}><ArrowDown className="size-4" /></button>
                   <button aria-label="Delete" className="text-destructive" onClick={async () => { await supabase.from("stops").delete().eq("id", s.id); refresh(); }}><Trash2 className="size-4" /></button>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">

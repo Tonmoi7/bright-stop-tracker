@@ -22,7 +22,7 @@ export function ProfilePage({ showConsent = false }: { showConsent?: boolean }) 
   }, [me?.profile]);
   async function save() {
     const { error } = await supabase.from("profiles").update({ full_name: name, phone, location_consent: consent }).eq("id", me!.user.id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Profile saved");
     qc.invalidateQueries({ queryKey: ["me"] });
   }

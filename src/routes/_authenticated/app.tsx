@@ -36,7 +36,7 @@ function RolePicker() {
     setBusy(role);
     const { error } = await supabase.rpc("join_demo", { _role: role });
     setBusy(null);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     await qc.invalidateQueries();
     navigate({ to: ROLE_HOME[role] });
   }

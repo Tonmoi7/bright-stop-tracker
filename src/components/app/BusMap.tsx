@@ -43,7 +43,7 @@ type Props = {
   target?: LatLng | null;
   onMapClick?: (p: LatLng) => void;
   follow?: boolean;
-  className?: string;
+  className?: string | undefined;
 };
 
 function cssVar(name: string) {

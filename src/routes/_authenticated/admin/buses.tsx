@@ -29,13 +29,13 @@ function Buses() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["buses"] });
 
   async function add() {
-    if (!f.bus_number || !f.registration_number) return toast.error("Bus number and registration required");
+    if (!f.bus_number || !f.registration_number) return void toast.error("Bus number and registration required");
     const { error } = await supabase.from("buses").insert({ ...f, capacity: Number(f.capacity), school_id: sid! });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     setF({ bus_number: "", registration_number: "", capacity: "40", model: "" });
     refresh();
   }
-  async function update(id: string, patch: Record<string, unknown>) {
+  async function update(id: string, patch: { driver_id?: string | null; route_id?: string | null; attendant_name?: string; attendant_phone?: string }) {
     const { error } = await supabase.from("buses").update(patch).eq("id", id);
     if (error) toast.error(error.message);
     refresh();

@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe, ROLE_LABEL, type Role } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 
-export type NavItem = { to: LinkProps["to"]; label: string; icon: ReactNode; exact?: boolean };
+export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: ReactNode; exact?: boolean };
 
 export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; children: ReactNode }) {
   const { data: me, isLoading } = useMe();
@@ -17,7 +17,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
     await qc.cancelQueries();
     qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/auth", search: { redirect: undefined }, replace: true });
   }
 
   const allowed = me?.roles.some((r) => r.role === role || r.role === "super_admin");
@@ -35,7 +35,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
         </Link>
         <nav className="flex flex-1 flex-col gap-1">
           {nav.map((n) => (
-            <Link key={String(n.to)} to={n.to} activeOptions={{ exact: n.exact }} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:size-[18px]" activeProps={{ className: "bg-sidebar-accent !text-sidebar-accent-foreground" }}>
+            <Link key={String(n.to)} to={n.to} activeOptions={{ exact: !!n.exact }} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:size-[18px]" activeProps={{ className: "bg-sidebar-accent !text-sidebar-accent-foreground" }}>
               {n.icon}
               {n.label}
             </Link>
@@ -75,7 +75,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
         </main>
         <nav className="fixed inset-x-0 bottom-0 z-30 grid border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${Math.min(nav.length, 5)}, minmax(0, 1fr))` }}>
           {nav.slice(0, 5).map((n) => (
-            <Link key={String(n.to)} to={n.to} activeOptions={{ exact: n.exact }} className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground [&_svg]:size-5" activeProps={{ className: "!text-primary" }}>
+            <Link key={String(n.to)} to={n.to} activeOptions={{ exact: !!n.exact }} className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground [&_svg]:size-5" activeProps={{ className: "!text-primary" }}>
               {n.icon}
               {n.label}
             </Link>

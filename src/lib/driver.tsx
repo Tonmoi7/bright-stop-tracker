@@ -100,7 +100,8 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     let path: LatLng[] = stops.map((s) => ({ lat: s.lat, lng: s.lng }));
     if (school) path = trip.direction === "from_school" ? [school, ...[...path].reverse()] : [...path, school];
     // start a little before the first stop
-    if (path.length) path = [{ lat: path[0].lat + 0.006, lng: path[0].lng - 0.006 }, ...path];
+    const first = path[0];
+    if (first) path = [{ lat: first.lat + 0.006, lng: first.lng - 0.006 }, ...path];
 
     if (mode === "simulate") {
       const total = pathLengthM(path) || 1;
@@ -146,7 +147,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
 
   const flush = useCallback(async () => {
     const q = readQ();
-    if (!q.length || !navigator.onLine) return setPending(q.length);
+    if (!q.length || !navigator.onLine) return void setPending(q.length);
     const left: Queued[] = [];
     for (const item of q) {
       try {

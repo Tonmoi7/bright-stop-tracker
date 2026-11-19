@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Panel } from "@/components/app/bits";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>) => ({ redirect: typeof s.redirect === "string" ? s.redirect : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ redirect: typeof s["redirect"] === "string" ? s["redirect"] : undefined }),
   head: () => ({
     meta: [
       { title: "Sign in – Smart School Bus" },
@@ -70,7 +70,7 @@ function AuthPage() {
 
   async function google() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/app" });
-    if (r.error) return toast.error(r.error.message ?? "Google sign-in failed");
+    if (r.error) return void toast.error(r.error.message ?? "Google sign-in failed");
     if (r.redirected) return;
     navigate({ to: safePath(search.redirect) });
   }

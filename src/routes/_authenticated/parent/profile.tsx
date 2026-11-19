@@ -21,7 +21,7 @@ function ParentProfile() {
     if (!f.subject) return;
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("support_requests").insert({ ...f, user_id: u.user!.id, school_id: kids?.[0]?.school_id ?? null });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Sent to the school");
     setF({ subject: "", message: "", kind: "feedback" });
   }

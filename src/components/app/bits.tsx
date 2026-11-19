@@ -4,7 +4,7 @@ import { TRIP_STATUS } from "@/lib/status";
 import { photoUrl } from "@/lib/session";
 
 export function StatusBadge({ status, className }: { status: string | null | undefined; className?: string }) {
-  const s = TRIP_STATUS[status ?? "not_started"] ?? TRIP_STATUS.not_started;
+  const s = TRIP_STATUS[status ?? "not_started"] ?? TRIP_STATUS["not_started"]!;
   const tone = {
     muted: "bg-muted text-muted-foreground",
     primary: "bg-primary-soft text-primary",
@@ -29,7 +29,7 @@ export function Panel({ children, className }: { children: ReactNode; className?
   return <div className={cn("rounded-2xl border bg-card p-4 text-card-foreground shadow-card sm:p-5", className)}>{children}</div>;
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string | undefined; action?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>

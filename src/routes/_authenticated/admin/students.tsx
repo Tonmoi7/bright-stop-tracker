@@ -37,13 +37,13 @@ function Students() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["students"] });
 
   async function add() {
-    if (!form.full_name || !form.student_code) return toast.error("Name and student ID required");
+    if (!form.full_name || !form.student_code) return void toast.error("Name and student ID required");
     const { error } = await supabase.from("students").insert({ ...form, school_id: sid! });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     setForm({ full_name: "", student_code: "", class_name: "", section: "" });
     refresh();
   }
-  async function update(id: string, patch: Record<string, string | null>) {
+  async function update(id: string, patch: { bus_id?: string | null; pickup_stop_id?: string | null; drop_stop_id?: string | null; photo_path?: string }) {
     const { error } = await supabase.from("students").update(patch).eq("id", id);
     if (error) toast.error(error.message);
     refresh();
@@ -56,7 +56,7 @@ function Students() {
   async function upload(id: string, f: File) {
     const path = `${sid}/students/${id}-${Date.now()}.${f.name.split(".").pop()}`;
     const { error } = await supabase.storage.from("photos").upload(path, f);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     update(id, { photo_path: path });
   }
   async function addGuardian(id: string) {

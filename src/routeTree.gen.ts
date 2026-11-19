@@ -16,6 +16,7 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as AuthenticatedDriverRouteRouteImport } from './routes/_authenticated/driver/route'
 import { Route as AuthenticatedParentRouteRouteImport } from './routes/_authenticated/parent/route'
+import { Route as AuthenticatedSuperRouteRouteImport } from './routes/_authenticated/super/route'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminBusesRouteImport } from './routes/_authenticated/admin/buses'
 import { Route as AuthenticatedAdminDriversRouteImport } from './routes/_authenticated/admin/drivers'
@@ -34,6 +35,10 @@ import { Route as AuthenticatedParentChildrenRouteImport } from './routes/_authe
 import { Route as AuthenticatedParentNotificationsRouteImport } from './routes/_authenticated/parent/notifications'
 import { Route as AuthenticatedParentProfileRouteImport } from './routes/_authenticated/parent/profile'
 import { Route as AuthenticatedParentTrackRouteImport } from './routes/_authenticated/parent/track'
+import { Route as AuthenticatedSuperIndexRouteImport } from './routes/_authenticated/super/index'
+import { Route as AuthenticatedSuperAuditRouteImport } from './routes/_authenticated/super/audit'
+import { Route as AuthenticatedSuperSchoolsRouteImport } from './routes/_authenticated/super/schools'
+import { Route as AuthenticatedSuperSupportRouteImport } from './routes/_authenticated/super/support'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,6 +76,11 @@ const AuthenticatedParentRouteRoute =
     path: '/parent',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSuperRouteRoute = AuthenticatedSuperRouteRouteImport.update({
+  id: '/super',
+  path: '/super',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -176,6 +186,28 @@ const AuthenticatedParentTrackRoute =
     path: '/track',
     getParentRoute: () => AuthenticatedParentRouteRoute,
   } as any)
+const AuthenticatedSuperIndexRoute = AuthenticatedSuperIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedSuperRouteRoute,
+} as any)
+const AuthenticatedSuperAuditRoute = AuthenticatedSuperAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AuthenticatedSuperRouteRoute,
+} as any)
+const AuthenticatedSuperSchoolsRoute =
+  AuthenticatedSuperSchoolsRouteImport.update({
+    id: '/schools',
+    path: '/schools',
+    getParentRoute: () => AuthenticatedSuperRouteRoute,
+  } as any)
+const AuthenticatedSuperSupportRoute =
+  AuthenticatedSuperSupportRouteImport.update({
+    id: '/support',
+    path: '/support',
+    getParentRoute: () => AuthenticatedSuperRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -183,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/driver': typeof AuthenticatedDriverRouteRouteWithChildren
   '/parent': typeof AuthenticatedParentRouteRouteWithChildren
+  '/super': typeof AuthenticatedSuperRouteRouteWithChildren
   '/app': typeof AuthenticatedAppRoute
   '/admin/buses': typeof AuthenticatedAdminBusesRoute
   '/admin/drivers': typeof AuthenticatedAdminDriversRoute
@@ -199,9 +232,13 @@ export interface FileRoutesByFullPath {
   '/parent/notifications': typeof AuthenticatedParentNotificationsRoute
   '/parent/profile': typeof AuthenticatedParentProfileRoute
   '/parent/track': typeof AuthenticatedParentTrackRoute
+  '/super/audit': typeof AuthenticatedSuperAuditRoute
+  '/super/schools': typeof AuthenticatedSuperSchoolsRoute
+  '/super/support': typeof AuthenticatedSuperSupportRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/driver/': typeof AuthenticatedDriverIndexRoute
   '/parent/': typeof AuthenticatedParentIndexRoute
+  '/super/': typeof AuthenticatedSuperIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -222,9 +259,13 @@ export interface FileRoutesByTo {
   '/parent/notifications': typeof AuthenticatedParentNotificationsRoute
   '/parent/profile': typeof AuthenticatedParentProfileRoute
   '/parent/track': typeof AuthenticatedParentTrackRoute
+  '/super/audit': typeof AuthenticatedSuperAuditRoute
+  '/super/schools': typeof AuthenticatedSuperSchoolsRoute
+  '/super/support': typeof AuthenticatedSuperSupportRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/driver': typeof AuthenticatedDriverIndexRoute
   '/parent': typeof AuthenticatedParentIndexRoute
+  '/super': typeof AuthenticatedSuperIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -234,6 +275,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/driver': typeof AuthenticatedDriverRouteRouteWithChildren
   '/_authenticated/parent': typeof AuthenticatedParentRouteRouteWithChildren
+  '/_authenticated/super': typeof AuthenticatedSuperRouteRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/_authenticated/admin/buses': typeof AuthenticatedAdminBusesRoute
   '/_authenticated/admin/drivers': typeof AuthenticatedAdminDriversRoute
@@ -250,9 +292,13 @@ export interface FileRoutesById {
   '/_authenticated/parent/notifications': typeof AuthenticatedParentNotificationsRoute
   '/_authenticated/parent/profile': typeof AuthenticatedParentProfileRoute
   '/_authenticated/parent/track': typeof AuthenticatedParentTrackRoute
+  '/_authenticated/super/audit': typeof AuthenticatedSuperAuditRoute
+  '/_authenticated/super/schools': typeof AuthenticatedSuperSchoolsRoute
+  '/_authenticated/super/support': typeof AuthenticatedSuperSupportRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/parent/': typeof AuthenticatedParentIndexRoute
+  '/_authenticated/super/': typeof AuthenticatedSuperIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -262,6 +308,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/driver'
     | '/parent'
+    | '/super'
     | '/app'
     | '/admin/buses'
     | '/admin/drivers'
@@ -278,9 +325,13 @@ export interface FileRouteTypes {
     | '/parent/notifications'
     | '/parent/profile'
     | '/parent/track'
+    | '/super/audit'
+    | '/super/schools'
+    | '/super/support'
     | '/admin/'
     | '/driver/'
     | '/parent/'
+    | '/super/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -301,9 +352,13 @@ export interface FileRouteTypes {
     | '/parent/notifications'
     | '/parent/profile'
     | '/parent/track'
+    | '/super/audit'
+    | '/super/schools'
+    | '/super/support'
     | '/admin'
     | '/driver'
     | '/parent'
+    | '/super'
   id:
     | '__root__'
     | '/'
@@ -312,6 +367,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/driver'
     | '/_authenticated/parent'
+    | '/_authenticated/super'
     | '/_authenticated/app'
     | '/_authenticated/admin/buses'
     | '/_authenticated/admin/drivers'
@@ -328,9 +384,13 @@ export interface FileRouteTypes {
     | '/_authenticated/parent/notifications'
     | '/_authenticated/parent/profile'
     | '/_authenticated/parent/track'
+    | '/_authenticated/super/audit'
+    | '/_authenticated/super/schools'
+    | '/_authenticated/super/support'
     | '/_authenticated/admin/'
     | '/_authenticated/driver/'
     | '/_authenticated/parent/'
+    | '/_authenticated/super/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -388,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/parent'
       fullPath: '/parent'
       preLoaderRoute: typeof AuthenticatedParentRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/super': {
+      id: '/_authenticated/super'
+      path: '/super'
+      fullPath: '/super'
+      preLoaderRoute: typeof AuthenticatedSuperRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/': {
@@ -516,6 +583,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedParentTrackRouteImport
       parentRoute: typeof AuthenticatedParentRouteRoute
     }
+    '/_authenticated/super/': {
+      id: '/_authenticated/super/'
+      path: '/'
+      fullPath: '/super/'
+      preLoaderRoute: typeof AuthenticatedSuperIndexRouteImport
+      parentRoute: typeof AuthenticatedSuperRouteRoute
+    }
+    '/_authenticated/super/audit': {
+      id: '/_authenticated/super/audit'
+      path: '/audit'
+      fullPath: '/super/audit'
+      preLoaderRoute: typeof AuthenticatedSuperAuditRouteImport
+      parentRoute: typeof AuthenticatedSuperRouteRoute
+    }
+    '/_authenticated/super/schools': {
+      id: '/_authenticated/super/schools'
+      path: '/schools'
+      fullPath: '/super/schools'
+      preLoaderRoute: typeof AuthenticatedSuperSchoolsRouteImport
+      parentRoute: typeof AuthenticatedSuperRouteRoute
+    }
+    '/_authenticated/super/support': {
+      id: '/_authenticated/super/support'
+      path: '/support'
+      fullPath: '/super/support'
+      preLoaderRoute: typeof AuthenticatedSuperSupportRouteImport
+      parentRoute: typeof AuthenticatedSuperRouteRoute
+    }
   }
 }
 
@@ -592,10 +687,31 @@ const AuthenticatedParentRouteRouteWithChildren =
     AuthenticatedParentRouteRouteChildren,
   )
 
+interface AuthenticatedSuperRouteRouteChildren {
+  AuthenticatedSuperAuditRoute: typeof AuthenticatedSuperAuditRoute
+  AuthenticatedSuperSchoolsRoute: typeof AuthenticatedSuperSchoolsRoute
+  AuthenticatedSuperSupportRoute: typeof AuthenticatedSuperSupportRoute
+  AuthenticatedSuperIndexRoute: typeof AuthenticatedSuperIndexRoute
+}
+
+const AuthenticatedSuperRouteRouteChildren: AuthenticatedSuperRouteRouteChildren =
+  {
+    AuthenticatedSuperAuditRoute: AuthenticatedSuperAuditRoute,
+    AuthenticatedSuperSchoolsRoute: AuthenticatedSuperSchoolsRoute,
+    AuthenticatedSuperSupportRoute: AuthenticatedSuperSupportRoute,
+    AuthenticatedSuperIndexRoute: AuthenticatedSuperIndexRoute,
+  }
+
+const AuthenticatedSuperRouteRouteWithChildren =
+  AuthenticatedSuperRouteRoute._addFileChildren(
+    AuthenticatedSuperRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedDriverRouteRoute: typeof AuthenticatedDriverRouteRouteWithChildren
   AuthenticatedParentRouteRoute: typeof AuthenticatedParentRouteRouteWithChildren
+  AuthenticatedSuperRouteRoute: typeof AuthenticatedSuperRouteRouteWithChildren
   AuthenticatedAppRoute: typeof AuthenticatedAppRoute
 }
 
@@ -603,6 +719,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedDriverRouteRoute: AuthenticatedDriverRouteRouteWithChildren,
   AuthenticatedParentRouteRoute: AuthenticatedParentRouteRouteWithChildren,
+  AuthenticatedSuperRouteRoute: AuthenticatedSuperRouteRouteWithChildren,
   AuthenticatedAppRoute: AuthenticatedAppRoute,
 }
 

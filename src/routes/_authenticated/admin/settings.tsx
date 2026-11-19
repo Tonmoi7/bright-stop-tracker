@@ -26,14 +26,14 @@ function Settings() {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const { error } = await supabase.from("schools").update({ name: String(fd.get("name")), phone: String(fd.get("phone")), email: String(fd.get("email")), address: String(fd.get("address")), brand_color: String(fd.get("brand")), lat: Number(fd.get("lat")), lng: Number(fd.get("lng")), geofence_m: Number(fd.get("geo")) }).eq("id", sid!);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Saved");
     qc.invalidateQueries({ queryKey: ["school"] });
   }
   async function post() {
     if (!ann.title) return;
     const { error } = await supabase.from("announcements").insert({ ...ann, school_id: sid! });
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success("Announcement sent to all parents");
     setAnn({ title: "", body: "" });
   }
