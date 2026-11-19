@@ -22,6 +22,13 @@
       "when": 1794742140182,
       "tag": "0002_photos_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795098040160,
+      "tag": "0003_bus_driver_trip_access",
+      "breakpoints": true
     }
   ]
 }
