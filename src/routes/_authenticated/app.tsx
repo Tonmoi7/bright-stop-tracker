@@ -61,6 +61,8 @@ function RolePicker() {
               </div>
               {has.has(r) ? (
                 <Link to={ROLE_HOME[r]} className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground">Open dashboard</Link>
+              ) : r === "super_admin" ? (
+                <p className="rounded-xl border border-dashed px-4 py-2.5 text-center text-xs text-muted-foreground">Granted by the platform owner only</p>
               ) : (
                 <button onClick={() => joinDemo(r)} disabled={!!busy} className="flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-primary hover:bg-accent">
                   {busy === r && <Loader2 className="size-4 animate-spin" />}Try as demo {ROLE_LABEL[r].toLowerCase()}
