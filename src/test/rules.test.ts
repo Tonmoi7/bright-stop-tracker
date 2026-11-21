@@ -5,10 +5,10 @@ import { etaMinutes, haversineM, optimizeOrder } from "@/lib/geo";
 
 describe("billing", () => {
   it("charges per student per month", () => {
-    expect(planPrice("starter", 100, "monthly")).toBe(4000);
+    expect(planPrice("starter", 100, "monthly")).toBe(2500);
   });
-  it("annual billing gets 2 months free", () => {
-    expect(planPrice("growth", 100, "annual")).toBe(32000);
+  it("annual billing is 12 months at ₹25", () => {
+    expect(planPrice("starter", 100, "annual")).toBe(30000);
   });
   it("free trial costs nothing", () => {
     expect(planPrice("trial", 500, "monthly")).toBe(0);

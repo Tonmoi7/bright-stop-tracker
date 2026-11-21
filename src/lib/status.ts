@@ -17,17 +17,15 @@ export function isGpsStale(lastUpdate: string | null | undefined, now = Date.now
   return now - new Date(lastUpdate).getTime() > GPS_STALE_MS;
 }
 
+export const PRICE_PER_STUDENT = 25;
 export const PLANS = [
   { id: "trial", name: "Free Trial", perStudent: 0, note: "30 days, all features" },
-  { id: "starter", name: "Starter", perStudent: 40, note: "Up to 300 students" },
-  { id: "growth", name: "Growth", perStudent: 32, note: "301 – 1,500 students" },
-  { id: "enterprise", name: "Enterprise", perStudent: 25, note: "1,500+ students" },
+  { id: "starter", name: "Standard", perStudent: PRICE_PER_STUDENT, note: "Any school size, all features" },
 ] as const;
 
-/** Monthly price in INR; annual billing gets 2 months free. */
+/** Price in INR for one billing period: flat rate per student per month. */
 export function planPrice(planId: string, students: number, cycle: "monthly" | "annual"): number {
-  const p = PLANS.find((x) => x.id === planId);
-  if (!p) return 0;
-  const monthly = p.perStudent * students;
-  return cycle === "annual" ? monthly * 10 : monthly;
+  if (planId === "trial") return 0;
+  const monthly = PRICE_PER_STUDENT * students;
+  return cycle === "annual" ? monthly * 12 : monthly;
 }
