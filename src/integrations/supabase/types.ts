@@ -25,6 +25,7 @@ export type Database = {
           school_id: string
           trip_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bus_id?: string | null
           created_at?: string
@@ -78,6 +79,7 @@ export type Database = {
           school_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -115,6 +117,7 @@ export type Database = {
           id: number
           school_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -148,6 +151,7 @@ export type Database = {
           student_id: string
           trip_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bus_id?: string | null
           event: Database["public"]["Enums"]["boarding_event_type"]
@@ -203,6 +207,7 @@ export type Database = {
           speed: number | null
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           bus_id: string
           heading?: number | null
@@ -255,6 +260,7 @@ export type Database = {
           school_id: string
           speed_limit_kmh: number
         }
+        ComputedFields: never
         Insert: {
           attendant_name?: string | null
           attendant_phone?: string | null
@@ -310,6 +316,7 @@ export type Database = {
           next_due: string | null
           service_date: string
         }
+        ComputedFields: never
         Insert: {
           bus_id: string
           cost?: number | null
@@ -351,6 +358,7 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -403,6 +411,7 @@ export type Database = {
           location_consent: boolean
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -433,6 +442,7 @@ export type Database = {
           name: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distance_km?: number | null
@@ -475,6 +485,7 @@ export type Database = {
           status: string
           trial_ends_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           billing_cycle?: string
@@ -523,6 +534,7 @@ export type Database = {
           route_id: string
           seq: number
         }
+        ComputedFields: never
         Insert: {
           afternoon_time?: string | null
           geofence_m?: number
@@ -562,6 +574,7 @@ export type Database = {
           relation: string | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           parent_id: string
@@ -599,6 +612,7 @@ export type Database = {
           section: string | null
           student_code: string
         }
+        ComputedFields: never
         Insert: {
           bus_id?: string | null
           class_name?: string | null
@@ -669,6 +683,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -717,6 +732,7 @@ export type Database = {
           started_at: string
           status: Database["public"]["Enums"]["trip_status"]
         }
+        ComputedFields: never
         Insert: {
           bus_id: string
           delay_reason?: string | null
@@ -775,6 +791,7 @@ export type Database = {
           school_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
