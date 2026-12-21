@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Building2, Bus, IndianRupee, Radar, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { planPrice } from "@/lib/status";
+import { WhatsappSetup } from "@/components/app/WhatsappControls";
 import { PageHeader, Panel, Stat } from "@/components/app/bits";
 
 export const Route = createFileRoute("/_authenticated/super/")({
@@ -41,6 +42,7 @@ function Overview() {
         <table className="w-full text-sm"><thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1">School</th><th>Plan</th><th>Students</th><th>Status</th></tr></thead>
           <tbody>{data?.schools.map((s) => <tr key={s.id} className="border-t"><td className="py-2">{s.name}</td><td className="capitalize">{s.plan} · {s.billing_cycle}</td><td>{data.counts.get(s.id) ?? 0}</td><td className="capitalize">{s.status}</td></tr>)}</tbody></table>
       </Panel>
+      <div className="mt-4"><WhatsappSetup /></div>
     </div>
   );
 }

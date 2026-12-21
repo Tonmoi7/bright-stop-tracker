@@ -55,7 +55,7 @@ function Landing() {
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-20">
         <h2 className="flex items-center gap-2 text-2xl font-bold"><Building2 className="text-primary" />Plans for schools</h2>
-        <p className="text-sm text-muted-foreground">Priced per student per month. Annual billing gets 2 months free.</p>
+        <p className="text-sm text-muted-foreground">Priced per student per month. ₹25 per student for every school size.</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((p) => (
             <div key={p.id} className="rounded-2xl border bg-card p-5 shadow-card">

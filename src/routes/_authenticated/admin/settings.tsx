@@ -8,6 +8,7 @@ import { PLANS, planPrice } from "@/lib/status";
 import { PageHeader, Panel } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { WhatsappSetup } from "@/components/app/WhatsappControls";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
@@ -60,8 +61,9 @@ function Settings() {
         <div className="grid grid-cols-2 gap-2 text-sm">
           {PLANS.filter((p) => p.perStudent).map((p) => <div key={p.id} className="rounded-xl border p-2"><div className="font-semibold">{p.name}</div><div className="text-xs text-muted-foreground">₹{planPrice(p.id, 500, "monthly").toLocaleString("en-IN")}/mo for 500 students</div></div>)}
         </div>
-        <p className="text-xs text-muted-foreground">Contact the platform team to change plans. Online payments can be added later.</p>
+        <p className="text-xs text-muted-foreground">Contact the platform team to change plans. Online payment setup is on hold. The standard rate is ₹25 per student per month.</p>
       </Panel>
+      <WhatsappSetup />
       <Panel className="space-y-2 lg:col-span-2">
         <h3 className="font-semibold">Send announcement to parents</h3>
         <Input placeholder="Title" value={ann.title} onChange={(e) => setAnn({ ...ann, title: e.target.value })} />

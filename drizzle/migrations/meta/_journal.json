@@ -36,6 +36,20 @@
       "when": 1795259507416,
       "tag": "0004_demo_no_super_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797841072955,
+      "tag": "0005_whatsapp_transport_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797841215235,
+      "tag": "0006_whatsapp_recovery_and_policy_indexes",
+      "breakpoints": true
     }
   ]
 }

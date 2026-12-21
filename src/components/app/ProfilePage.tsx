@@ -7,6 +7,7 @@ import { PageHeader, Panel } from "@/components/app/bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { WhatsappPreferences } from "./WhatsappControls";
 import { Switch } from "@/components/ui/switch";
 
 export function ProfilePage({ showConsent = false }: { showConsent?: boolean }) {
@@ -40,6 +41,7 @@ export function ProfilePage({ showConsent = false }: { showConsent?: boolean }) 
         )}
         <Button onClick={save}>Save</Button>
       </Panel>
+      {me?.roles.some(r => r.role === "parent") && <WhatsappPreferences />}
       {me?.profile?.licence_number && (
         <Panel className="mt-4 text-sm"><div className="font-semibold">Driving licence</div><div className="text-muted-foreground">{me.profile.licence_number} · expires {me.profile.licence_expiry}</div></Panel>
       )}

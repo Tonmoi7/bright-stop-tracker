@@ -814,6 +814,181 @@ export type Database = {
           },
         ]
       }
+      whatsapp_config: {
+        Row: {
+          account_state: string
+          enabled: boolean
+          id: boolean
+          template_name: string
+          template_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_state?: string
+          enabled?: boolean
+          id?: boolean
+          template_name?: string
+          template_status?: string
+        }
+        Update: {
+          account_state?: string
+          enabled?: boolean
+          id?: boolean
+          template_name?: string
+          template_status?: string
+        }
+        Relationships: []
+      }
+      whatsapp_outbox: {
+        Row: {
+          alert_label: string
+          attempted_at: string | null
+          created_at: string
+          error: Json | null
+          id: string
+          notification_id: string | null
+          provider_id: string | null
+          recipient: string
+          school_id: string | null
+          state: string
+          status_times: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_label: string
+          attempted_at?: string | null
+          created_at?: string
+          error?: Json | null
+          id?: string
+          notification_id?: string | null
+          provider_id?: string | null
+          recipient: string
+          school_id?: string | null
+          state?: string
+          status_times?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          alert_label?: string
+          attempted_at?: string | null
+          created_at?: string
+          error?: Json | null
+          id?: string
+          notification_id?: string | null
+          provider_id?: string | null
+          recipient?: string
+          school_id?: string | null
+          state?: string
+          status_times?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_outbox_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "whatsapp_outbox_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_preferences: {
+        Row: {
+          consent_at: string
+          enabled: boolean
+          phone: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent_at?: string
+          enabled?: boolean
+          phone: string
+          user_id: string
+        }
+        Update: {
+          consent_at?: string
+          enabled?: boolean
+          phone?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      whatsapp_status_events: {
+        Row: {
+          delivery_id: string
+          errors: Json | null
+          occurred_at: string | null
+          ordinal: number
+          provider_id: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivery_id: string
+          errors?: Json | null
+          occurred_at?: string | null
+          ordinal: number
+          provider_id: string
+          state: string
+        }
+        Update: {
+          delivery_id?: string
+          errors?: Json | null
+          occurred_at?: string | null
+          ordinal?: number
+          provider_id?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_status_events_delivery_id_fkey"
+            columns: ["delivery_id"]
+            isOneToOne: false
+            referencedRelation: "whatsapp_webhook_events"
+            referencedColumns: ["delivery_id"]
+          },
+        ]
+      }
+      whatsapp_webhook_events: {
+        Row: {
+          delivery_id: string
+          event: string
+          last_attempt_at: string | null
+          payload: NonNullable<Json>
+          processed_at: string | null
+          processing_error: string | null
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          delivery_id: string
+          event: string
+          last_attempt_at?: string | null
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Update: {
+          delivery_id?: string
+          event?: string
+          last_attempt_at?: string | null
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -823,6 +998,29 @@ export type Database = {
       can_see_route: {
         Args: { _route_id: string; _user_id: string }
         Returns: boolean
+      }
+      claim_whatsapp: {
+        Args: { _school_id?: string; _user_id?: string }
+        Returns: {
+          alert_label: string
+          attempted_at: string | null
+          created_at: string
+          error: Json | null
+          id: string
+          notification_id: string | null
+          provider_id: string | null
+          recipient: string
+          school_id: string | null
+          state: string
+          status_times: NonNullable<Json>
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "whatsapp_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       has_role: {
         Args: {
@@ -881,10 +1079,15 @@ export type Database = {
         Args: { _bus_id: string; _user_id: string }
         Returns: boolean
       }
+      process_whatsapp_event: {
+        Args: { _delivery: string }
+        Returns: undefined
+      }
       raise_sos: {
         Args: { _bus_id: string; _message: string }
         Returns: undefined
       }
+      reconcile_whatsapp: { Args: { _provider_id: string }; Returns: undefined }
       record_boarding: {
         Args: {
           _event: Database["public"]["Enums"]["boarding_event_type"]
@@ -894,6 +1097,10 @@ export type Database = {
           _student_id: string
         }
         Returns: Json
+      }
+      recover_whatsapp_events: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       route_school: { Args: { _route_id: string }; Returns: string }
       student_school: { Args: { _student_id: string }; Returns: string }

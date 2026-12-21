@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Bus, LogOut, Repeat, ShieldAlert } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, ROLE_LABEL, type Role } from "@/lib/session";
+import { useWhatsappDispatch } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 
 export type NavItem = { to: NonNullable<LinkProps["to"]>; label: string; icon: ReactNode; exact?: boolean };
@@ -12,6 +13,7 @@ export function AppShell({ role, nav, children }: { role: Role; nav: NavItem[]; 
   const { data: me, isLoading } = useMe();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  useWhatsappDispatch(role, !!me?.roles.some(r => r.role === role || r.role === "super_admin"));
 
   async function signOut() {
     await qc.cancelQueries();

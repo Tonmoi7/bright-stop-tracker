@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## WhatsApp delivery
+- Keep connector calls server-side; persist and reconcile signed callbacks in the durable inbox before acknowledging them. This preserves delivery evidence across restarts.
+- Process authorized outbound work only while a dashboard is open; no scheduled job without the owner’s approval. This follows the chosen operating cost model.
