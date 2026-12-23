@@ -3,7 +3,12 @@ import { Building2, LayoutDashboard, LifeBuoy, ScrollText } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
 
 export const Route = createFileRoute("/_authenticated/super")({
-  head: () => ({ meta: [{ title: "Super Admin – Smart School Bus" }, { name: "description", content: "Platform administration." }] }),
+  head: () => ({
+    meta: [
+      { title: "Super Admin – Bright Stop Tracker" },
+      { name: "description", content: "Platform administration." },
+    ],
+  }),
   component: () => (
     <AppShell role="super_admin" nav={NAV}>
       <Outlet />

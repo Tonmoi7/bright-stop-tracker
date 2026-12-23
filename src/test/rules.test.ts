@@ -25,11 +25,20 @@ describe("tracking", () => {
     expect(etaMinutes(1000, 0)).toBe(4);
   });
   it("measures distance between two points", () => {
-    expect(Math.round(haversineM({ lat: 22.58, lng: 88.41 }, { lat: 22.59, lng: 88.41 }))).toBe(1112);
+    expect(Math.round(haversineM({ lat: 22.58, lng: 88.41 }, { lat: 22.59, lng: 88.41 }))).toBe(
+      1112,
+    );
   });
   it("optimises stop order to end nearest the school", () => {
     const school = { lat: 0, lng: 0 };
-    const out = optimizeOrder([{ lat: 0, lng: 1 }, { lat: 0, lng: 3 }, { lat: 0, lng: 2 }], school);
+    const out = optimizeOrder(
+      [
+        { lat: 0, lng: 1 },
+        { lat: 0, lng: 3 },
+        { lat: 0, lng: 2 },
+      ],
+      school,
+    );
     expect(out.map((p) => p.lng)).toEqual([3, 2, 1]);
   });
 });

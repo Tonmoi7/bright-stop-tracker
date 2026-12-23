@@ -1,4 +1,3 @@
-
 CREATE TYPE public.app_role AS ENUM ('super_admin','school_admin','driver','parent');
 CREATE TYPE public.trip_status AS ENUM ('not_started','on_route','approaching_pickup','student_picked_up','approaching_school','reached_school','returning_home','completed');
 CREATE TYPE public.boarding_event_type AS ENUM ('boarded','dropped','absent');
@@ -21,7 +20,7 @@ CREATE TABLE public.schools (
   is_demo boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.schools TO authenticated;
+GRANT SELECT, UPDATE ON public.schools TO authenticated;
 GRANT ALL ON public.schools TO service_role;
 ALTER TABLE public.schools ENABLE ROW LEVEL SECURITY;
 
@@ -52,19 +51,78 @@ GRANT SELECT ON public.user_roles TO authenticated;
 GRANT ALL ON public.user_roles TO service_role;
 ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
 
-CREATE OR REPLACE FUNCTION public.has_role(_user_id uuid, _role public.app_role)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role)
+CREATE OR REPLACE FUNCTION public.has_role(
+  _user_id uuid,
+  _role public.app_role
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public.user_roles
+      WHERE user_id = _user_id
+        AND role = _role
+    );
 $$;
-CREATE OR REPLACE FUNCTION public.is_school_admin(_user_id uuid, _school_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT public.has_role(_user_id,'super_admin') OR EXISTS (
-    SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role='school_admin' AND school_id=_school_id)
+CREATE OR REPLACE FUNCTION public.is_school_admin(
+  _user_id uuid,
+  _school_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND (
+      public.has_role(_user_id, 'super_admin')
+      OR EXISTS (
+        SELECT 1
+        FROM public.user_roles
+        WHERE user_id = _user_id
+          AND role = 'school_admin'
+          AND school_id = _school_id
+      )
+    );
 $$;
-CREATE OR REPLACE FUNCTION public.is_school_member(_user_id uuid, _school_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT public.has_role(_user_id,'super_admin') OR EXISTS (
-    SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND school_id=_school_id)
+CREATE OR REPLACE FUNCTION public.is_school_member(
+  _user_id uuid,
+  _school_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND (
+      public.has_role(_user_id, 'super_admin')
+      OR EXISTS (
+        SELECT 1
+        FROM public.user_roles
+        WHERE user_id = _user_id
+          AND school_id = _school_id
+      )
+    );
 $$;
 
 -- ROUTES & STOPS
@@ -236,9 +294,32 @@ CREATE TABLE public.audit_logs (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.routes, public.stops, public.buses, public.maintenance_records, public.students, public.student_guardians, public.trips, public.alerts, public.announcements, public.support_requests, public.notifications TO authenticated;
-GRANT SELECT, INSERT ON public.bus_locations, public.boarding_events, public.audit_logs TO authenticated;
-GRANT ALL ON public.routes, public.stops, public.buses, public.maintenance_records, public.students, public.student_guardians, public.trips, public.bus_locations, public.boarding_events, public.notifications, public.alerts, public.announcements, public.support_requests, public.audit_logs TO service_role;
+-- Authenticated application access. Row-level security controls which rows are visible.
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.routes, public.stops, public.buses, public.maintenance_records,
+   public.students, public.student_guardians, public.alerts,
+   public.announcements, public.support_requests, public.notifications
+TO authenticated;
+
+-- Trip access: direct driver updates are limited to delay_reason.
+GRANT SELECT, INSERT ON public.trips TO authenticated;
+REVOKE UPDATE, DELETE ON public.trips FROM authenticated;
+GRANT UPDATE (delay_reason) ON public.trips TO authenticated;
+
+-- Location and boarding event access.
+GRANT SELECT, INSERT ON public.bus_locations, public.boarding_events TO authenticated;
+
+-- Audit logs are read-only to authenticated users.
+GRANT SELECT ON public.audit_logs TO authenticated;
+REVOKE INSERT, UPDATE, DELETE ON public.audit_logs FROM authenticated;
+
+-- Trusted backend operations.
+GRANT ALL ON public.routes, public.stops, public.buses, public.maintenance_records,
+   public.students, public.student_guardians, public.trips, public.bus_locations,
+   public.boarding_events, public.notifications, public.alerts, public.announcements,
+   public.support_requests, public.audit_logs, public.schools, public.profiles,
+   public.user_roles
+TO service_role;
 
 ALTER TABLE public.routes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.stops ENABLE ROW LEVEL SECURITY;
@@ -256,18 +337,73 @@ ALTER TABLE public.support_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- access helpers
-CREATE OR REPLACE FUNCTION public.is_guardian(_user_id uuid, _student_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM public.student_guardians WHERE parent_id=_user_id AND student_id=_student_id)
+CREATE OR REPLACE FUNCTION public.is_guardian(
+  _user_id uuid,
+  _student_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public.student_guardians
+      WHERE parent_id = _user_id
+        AND student_id = _student_id
+    );
 $$;
-CREATE OR REPLACE FUNCTION public.parent_can_see_bus(_user_id uuid, _bus_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM public.student_guardians g JOIN public.students s ON s.id=g.student_id
-    WHERE g.parent_id=_user_id AND s.bus_id=_bus_id)
+CREATE OR REPLACE FUNCTION public.parent_can_see_bus(
+  _user_id uuid,
+  _bus_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public.student_guardians AS g
+      JOIN public.students AS s
+        ON s.id = g.student_id
+      WHERE g.parent_id = _user_id
+        AND s.bus_id = _bus_id
+    );
 $$;
-CREATE OR REPLACE FUNCTION public.is_bus_driver(_user_id uuid, _bus_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT EXISTS (SELECT 1 FROM public.buses WHERE id=_bus_id AND driver_id=_user_id)
+CREATE OR REPLACE FUNCTION public.is_bus_driver(
+  _user_id uuid,
+  _bus_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND EXISTS (
+      SELECT 1
+      FROM public.buses
+      WHERE id = _bus_id
+        AND driver_id = _user_id
+    );
 $$;
 CREATE OR REPLACE FUNCTION public.bus_school(_bus_id uuid)
 RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -281,11 +417,61 @@ CREATE OR REPLACE FUNCTION public.student_school(_student_id uuid)
 RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT school_id FROM public.students WHERE id=_student_id
 $$;
-CREATE OR REPLACE FUNCTION public.can_see_route(_user_id uuid, _route_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT public.is_school_member(_user_id, public.route_school(_route_id))
-   OR EXISTS (SELECT 1 FROM public.buses b WHERE b.route_id=_route_id AND (b.driver_id=_user_id OR public.parent_can_see_bus(_user_id,b.id)))
+CREATE OR REPLACE FUNCTION public.can_see_route(
+  _user_id uuid,
+  _route_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT
+    (
+      _user_id = auth.uid()
+      OR auth.role() = 'service_role'
+    )
+    AND (
+      public.is_school_member(
+        _user_id,
+        public.route_school(_route_id)
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM public.buses AS b
+        WHERE b.route_id = _route_id
+          AND (
+            b.driver_id = _user_id
+            OR public.parent_can_see_bus(_user_id, b.id)
+          )
+      )
+    );
 $$;
+
+
+-- Restrict authorization helper execution.
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.is_school_admin(uuid, uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.is_school_member(uuid, uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.is_guardian(uuid, uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.parent_can_see_bus(uuid, uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.is_bus_driver(uuid, uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.can_see_route(uuid, uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.bus_school(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.route_school(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.student_school(uuid) FROM PUBLIC, anon;
+
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_school_admin(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_school_member(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_guardian(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.parent_can_see_bus(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.is_bus_driver(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.can_see_route(uuid, uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.bus_school(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.route_school(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.student_school(uuid) TO authenticated, service_role;
 
 -- POLICIES
 CREATE POLICY "schools read" ON public.schools FOR SELECT TO authenticated USING (
@@ -326,10 +512,38 @@ CREATE POLICY "guardians read" ON public.student_guardians FOR SELECT TO authent
   parent_id = auth.uid() OR public.is_school_admin(auth.uid(), public.student_school(student_id)));
 CREATE POLICY "guardians admin" ON public.student_guardians FOR ALL TO authenticated USING (public.is_school_admin(auth.uid(), public.student_school(student_id))) WITH CHECK (public.is_school_admin(auth.uid(), public.student_school(student_id)));
 
-CREATE POLICY "trips read" ON public.trips FOR SELECT TO authenticated USING (
-  driver_id = auth.uid() OR public.is_school_admin(auth.uid(), public.bus_school(bus_id)) OR public.parent_can_see_bus(auth.uid(), bus_id));
-CREATE POLICY "trips driver insert" ON public.trips FOR INSERT TO authenticated WITH CHECK (driver_id = auth.uid() AND public.is_bus_driver(auth.uid(), bus_id));
-CREATE POLICY "trips driver update" ON public.trips FOR UPDATE TO authenticated USING (driver_id = auth.uid()) WITH CHECK (driver_id = auth.uid());
+CREATE POLICY "trips read"
+ON public.trips
+FOR SELECT
+TO authenticated
+USING (
+  driver_id = auth.uid()
+  OR public.is_bus_driver(auth.uid(), bus_id)
+  OR public.is_school_admin(auth.uid(), public.bus_school(bus_id))
+  OR public.parent_can_see_bus(auth.uid(), bus_id)
+);
+
+CREATE POLICY "trips driver insert"
+ON public.trips
+FOR INSERT
+TO authenticated
+WITH CHECK (
+  driver_id = auth.uid()
+  AND public.is_bus_driver(auth.uid(), bus_id)
+);
+
+CREATE POLICY "trips driver update"
+ON public.trips
+FOR UPDATE
+TO authenticated
+USING (
+  driver_id = auth.uid()
+  AND public.is_bus_driver(auth.uid(), bus_id)
+)
+WITH CHECK (
+  driver_id = auth.uid()
+  AND public.is_bus_driver(auth.uid(), bus_id)
+);
 
 CREATE POLICY "loc read" ON public.bus_locations FOR SELECT TO authenticated USING (
   public.is_school_admin(auth.uid(), public.bus_school(bus_id)) OR public.is_bus_driver(auth.uid(), bus_id) OR public.parent_can_see_bus(auth.uid(), bus_id));
@@ -355,8 +569,14 @@ CREATE POLICY "support own" ON public.support_requests FOR SELECT TO authenticat
 CREATE POLICY "support insert" ON public.support_requests FOR INSERT TO authenticated WITH CHECK (user_id = auth.uid());
 CREATE POLICY "support manage" ON public.support_requests FOR UPDATE TO authenticated USING (public.has_role(auth.uid(),'super_admin') OR public.is_school_admin(auth.uid(), school_id));
 
-CREATE POLICY "audit read" ON public.audit_logs FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'super_admin') OR public.is_school_admin(auth.uid(), school_id));
-CREATE POLICY "audit insert" ON public.audit_logs FOR INSERT TO authenticated WITH CHECK (actor_id = auth.uid());
+CREATE POLICY "audit read"
+ON public.audit_logs
+FOR SELECT
+TO authenticated
+USING (
+  public.has_role(auth.uid(), 'super_admin')
+  OR public.is_school_admin(auth.uid(), school_id)
+);
 
 -- PROFILE ON SIGNUP
 CREATE OR REPLACE FUNCTION public.handle_new_user() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -519,27 +739,83 @@ CREATE TRIGGER announcement_after_insert AFTER INSERT ON public.announcements FO
 
 -- DEMO: assign the signed-in user a role inside the demo school only
 CREATE OR REPLACE FUNCTION public.join_demo(_role public.app_role)
-RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE sid uuid; uid uuid := auth.uid();
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  sid uuid;
+  uid uuid := auth.uid();
+  bid uuid;
 BEGIN
-  IF uid IS NULL THEN RAISE EXCEPTION 'Sign in first'; END IF;
-  SELECT id INTO sid FROM public.schools WHERE is_demo LIMIT 1;
-  IF sid IS NULL THEN RAISE EXCEPTION 'Demo mode is disabled'; END IF;
-  IF _role='super_admin' THEN
-    INSERT INTO public.user_roles(user_id, role, school_id) VALUES (uid,'super_admin',NULL) ON CONFLICT DO NOTHING;
-  ELSIF _role='school_admin' THEN
-    INSERT INTO public.user_roles(user_id, role, school_id) VALUES (uid,'school_admin',sid) ON CONFLICT DO NOTHING;
-  ELSIF _role='driver' THEN
-    INSERT INTO public.user_roles(user_id, role, school_id) VALUES (uid,'driver',sid) ON CONFLICT DO NOTHING;
-    UPDATE public.buses SET driver_id=uid WHERE id=(SELECT id FROM public.buses WHERE school_id=sid ORDER BY bus_number LIMIT 1);
-    UPDATE public.profiles SET licence_number=COALESCE(licence_number,'WB-0120230045678'), licence_expiry=COALESCE(licence_expiry, current_date + 400) WHERE id=uid;
-  ELSE
-    INSERT INTO public.user_roles(user_id, role, school_id) VALUES (uid,'parent',sid) ON CONFLICT DO NOTHING;
-    INSERT INTO public.student_guardians(student_id, parent_id, relation)
-      SELECT id, uid, 'Parent' FROM public.students WHERE school_id=sid AND student_code IN ('GIS-1001','GIS-1004') ON CONFLICT DO NOTHING;
-    INSERT INTO public.notifications(user_id, kind, title, body) VALUES (uid,'welcome','Welcome to Smart School Bus','You can now track Aarav and Diya''s bus in real time.');
+  IF uid IS NULL THEN
+    RAISE EXCEPTION 'Sign in first';
   END IF;
-END $$;
+
+  IF _role = 'super_admin' THEN
+    RAISE EXCEPTION 'Super Admin access cannot be self-assigned';
+  END IF;
+
+  SELECT id INTO sid
+  FROM public.schools
+  WHERE is_demo = true
+  LIMIT 1;
+
+  IF sid IS NULL THEN
+    RAISE EXCEPTION 'Demo mode is disabled';
+  END IF;
+
+  IF _role = 'school_admin' THEN
+    INSERT INTO public.user_roles(user_id, role, school_id)
+    VALUES (uid, 'school_admin', sid)
+    ON CONFLICT DO NOTHING;
+
+  ELSIF _role = 'driver' THEN
+    INSERT INTO public.user_roles(user_id, role, school_id)
+    VALUES (uid, 'driver', sid)
+    ON CONFLICT DO NOTHING;
+
+    SELECT id INTO bid
+    FROM public.buses
+    WHERE school_id = sid
+    ORDER BY bus_number
+    LIMIT 1;
+
+    IF bid IS NOT NULL THEN
+      UPDATE public.buses SET driver_id = uid WHERE id = bid;
+    END IF;
+
+    UPDATE public.profiles
+    SET licence_number = COALESCE(licence_number, 'DEMO-LICENCE'),
+        licence_expiry = COALESCE(licence_expiry, current_date + 400)
+    WHERE id = uid;
+
+  ELSIF _role = 'parent' THEN
+    INSERT INTO public.user_roles(user_id, role, school_id)
+    VALUES (uid, 'parent', sid)
+    ON CONFLICT DO NOTHING;
+
+    INSERT INTO public.student_guardians(student_id, parent_id, relation)
+    SELECT id, uid, 'Parent'
+    FROM public.students
+    WHERE school_id = sid
+      AND student_code IN ('GIS-1001', 'GIS-1004')
+    ON CONFLICT DO NOTHING;
+
+    INSERT INTO public.notifications(user_id, kind, title, body)
+    VALUES (
+      uid,
+      'welcome',
+      'Welcome to the demo school bus application',
+      'You can now explore the demo parent dashboard.'
+    );
+
+  ELSE
+    RAISE EXCEPTION 'Invalid demo role';
+  END IF;
+END;
+$$;
 REVOKE EXECUTE ON FUNCTION public.join_demo(public.app_role) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.join_demo(public.app_role) TO authenticated;
 

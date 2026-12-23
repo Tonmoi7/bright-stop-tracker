@@ -1,4 +1,7 @@
-export const TRIP_STATUS: Record<string, { label: string; tone: "muted" | "primary" | "warning" | "success" }> = {
+export const TRIP_STATUS: Record<
+  string,
+  { label: string; tone: "muted" | "primary" | "warning" | "success" }
+> = {
   not_started: { label: "Not Started", tone: "muted" },
   on_route: { label: "On Route", tone: "primary" },
   approaching_pickup: { label: "Approaching Pickup Point", tone: "warning" },
@@ -20,7 +23,12 @@ export function isGpsStale(lastUpdate: string | null | undefined, now = Date.now
 export const PRICE_PER_STUDENT = 25;
 export const PLANS = [
   { id: "trial", name: "Free Trial", perStudent: 0, note: "30 days, all features" },
-  { id: "starter", name: "Standard", perStudent: PRICE_PER_STUDENT, note: "Any school size, all features" },
+  {
+    id: "starter",
+    name: "Standard",
+    perStudent: PRICE_PER_STUDENT,
+    note: "Any school size, all features",
+  },
 ] as const;
 
 /** Price in INR for one billing period: flat rate per student per month. */

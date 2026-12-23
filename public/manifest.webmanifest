@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Bright Stop Tracker",
+  "short_name": "Bright Stop",
+  "description": "School bus tracking and student safety updates for parents, drivers and schools.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#2759c7",
+  "background_color": "#f8fafc",
+  "icons": [
+    {
+      "src": "./pwa-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

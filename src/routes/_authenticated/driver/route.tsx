@@ -4,7 +4,12 @@ import { AppShell, type NavItem } from "@/components/app/AppShell";
 import { TrackerProvider } from "@/lib/driver";
 
 export const Route = createFileRoute("/_authenticated/driver")({
-  head: () => ({ meta: [{ title: "Driver – Smart School Bus" }, { name: "description", content: "Run your school bus trip and verify boarding." }] }),
+  head: () => ({
+    meta: [
+      { title: "Driver – Bright Stop Tracker" },
+      { name: "description", content: "Run your school bus trip and verify boarding." },
+    ],
+  }),
   component: () => (
     <TrackerProvider>
       <AppShell role="driver" nav={NAV}>
