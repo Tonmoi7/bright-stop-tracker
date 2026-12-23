@@ -1,6 +1,6 @@
 # Bright Stop Tracker
 
-Project: Smart School Bus – Real-Time Student & School Bus Tracking System
+Project: Bright Stop Tracker – Real-Time Student & School Bus Tracking System
 
 Act as a senior full-stack developer, UI/UX designer, system architect, and mobile application developer.
 
@@ -601,25 +601,36 @@ Start by creating the complete application architecture, database schema, user f
 
 The final product should be a reliable, scalable, secure, production-ready School Bus Live Tracking and Student Safety Management System.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://bright-stop-tracker.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4ae8fb82-bccf-4719-a4c6-f318008bdf1f).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm. Install dependencies and start the development server:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone <repository-url>
+cd bright-stop-tracker
+npm install
 npm run dev
 ```
+
+On Windows PowerShell, copy the environment template with `Copy-Item .env.example .env`.
+Populate `.env` with the Supabase project URL and publishable key before using authentication. Configure the Supabase Auth URL allowlist to include `http://localhost:5173/auth/callback` and the production app's `/auth/callback` URL. Enable Google as an Auth provider; its Google Cloud authorized redirect URI is `https://<project-ref>.supabase.co/auth/v1/callback`.
+
+The application uses its native Supabase client in `src/lib/supabase-client.ts` with the Supabase browser client's standard persistent storage. The former generated client and preview-auth adapter remain in the repository but are no longer imported by application code. They are generated files and must be removed or regenerated through the Lovable editor; do not edit them directly. The generated Lovable auth adapter also keeps `@lovable.dev/cloud-auth-js` in the dependency manifest until that adapter is removed.
+
+## GitHub Pages frontend and Vercel server
+
+The GitHub Pages build is a client-rendered SPA at `https://tonmoi7.github.io/bright-stop-tracker/`. Authenticated TanStack server-function calls are sent to a separately deployed Vercel server. The server allows only the configured `APP_ORIGIN` and keeps CSRF validation enabled; database admin and WhatsApp credentials remain on Vercel.
+
+Before deploying:
+
+1. Connect this repository to a Vercel project. Keep its build command as `npm run build`; the Nitro Vercel preset emits the server/API deployment.
+2. Set `APP_ORIGIN` in Vercel to the exact GitHub Pages origin, `https://tonmoi7.github.io` (no repository path or trailing slash). Configure the server-only Supabase service-role and WhatsApp variables there as required.
+3. Add these GitHub Actions repository variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_API_BASE_URL` (the Vercel API origin, with no path). Add `VITE_GOOGLE_MAPS_API_KEY` if maps are enabled.
+4. Enable GitHub Pages with **GitHub Actions** as the deployment source. The workflow at `.github/workflows/pages.yml` publishes the static build. `npm run build:pages` requires the three core variables above.
+5. In Supabase Auth URL configuration, allow `http://localhost:5173/auth/callback` and `https://tonmoi7.github.io/bright-stop-tracker/auth/callback`. Enable/configure Google OAuth and set its provider callback to `https://<project-ref>.supabase.co/auth/v1/callback`.
+
+The PWA caches only its static shell/assets; it never caches Supabase responses, server-function calls, student records, or GPS coordinates. A browser PWA cannot reliably share location in the background after it is suspended or closed. Drivers must keep the app open during a trip; reliable background GPS requires a separately built and signed native application.
+
+These deployment steps are configuration instructions, not proof of a live deployment. The new Supabase project still needs the required application tables, RLS policies, and role data provisioned by its owner; this repository does not create or migrate them automatically.
+
+Server-only keys (including `SUPABASE_SERVICE_ROLE_KEY` and the WhatsApp credentials) must never be exposed to browser code. Configure them in the deployment environment.

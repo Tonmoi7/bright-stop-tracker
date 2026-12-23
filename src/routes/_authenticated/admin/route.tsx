@@ -3,7 +3,12 @@ import { BarChart3, Bus, LayoutDashboard, Map, Radar, Settings, Users, IdCard } 
 import { AppShell, type NavItem } from "@/components/app/AppShell";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "School Admin – Smart School Bus" }, { name: "description", content: "Manage your school's transport." }] }),
+  head: () => ({
+    meta: [
+      { title: "School Admin – Bright Stop Tracker" },
+      { name: "description", content: "Manage your school's transport." },
+    ],
+  }),
   component: () => (
     <AppShell role="school_admin" nav={NAV}>
       <Outlet />

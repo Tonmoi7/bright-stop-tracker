@@ -148,10 +148,10 @@ export type Database = {
           method: string
           occurred_at: string
           recorded_by: string | null
+          request_id: string
           student_id: string
           trip_id: string | null
         }
-        ComputedFields: never
         Insert: {
           bus_id?: string | null
           event: Database["public"]["Enums"]["boarding_event_type"]
@@ -159,6 +159,7 @@ export type Database = {
           method?: string
           occurred_at?: string
           recorded_by?: string | null
+          request_id?: string
           student_id: string
           trip_id?: string | null
         }
@@ -169,6 +170,7 @@ export type Database = {
           method?: string
           occurred_at?: string
           recorded_by?: string | null
+          request_id?: string
           student_id?: string
           trip_id?: string | null
         }
@@ -1090,11 +1092,12 @@ export type Database = {
       reconcile_whatsapp: { Args: { _provider_id: string }; Returns: undefined }
       record_boarding: {
         Args: {
+          _request_id: string
+          _qr_token: string
+          _student_id: string
           _event: Database["public"]["Enums"]["boarding_event_type"]
           _method?: string
           _occurred_at?: string
-          _qr_token: string
-          _student_id: string
         }
         Returns: Json
       }

@@ -17,6 +17,8 @@ import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/ap
 import { Route as AuthenticatedDriverRouteRouteImport } from './routes/_authenticated/driver/route'
 import { Route as AuthenticatedParentRouteRouteImport } from './routes/_authenticated/parent/route'
 import { Route as AuthenticatedSuperRouteRouteImport } from './routes/_authenticated/super/route'
+import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as AuthResetPasswordRouteImport } from './routes/auth.reset-password'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminBusesRouteImport } from './routes/_authenticated/admin/buses'
 import { Route as AuthenticatedAdminDriversRouteImport } from './routes/_authenticated/admin/drivers'
@@ -39,7 +41,6 @@ import { Route as AuthenticatedSuperIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedSuperAuditRouteImport } from './routes/_authenticated/super/audit'
 import { Route as AuthenticatedSuperSchoolsRouteImport } from './routes/_authenticated/super/schools'
 import { Route as AuthenticatedSuperSupportRouteImport } from './routes/_authenticated/super/support'
-import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -81,6 +82,16 @@ const AuthenticatedSuperRouteRoute = AuthenticatedSuperRouteRouteImport.update({
   id: '/super',
   path: '/super',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthCallbackRoute = AuthCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
@@ -209,21 +220,17 @@ const AuthenticatedSuperSupportRoute =
     path: '/support',
     getParentRoute: () => AuthenticatedSuperRouteRoute,
   } as any)
-const ApiPublicWhatsappWebhookRoute =
-  ApiPublicWhatsappWebhookRouteImport.update({
-    id: '/api/public/whatsapp/webhook',
-    path: '/api/public/whatsapp/webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/driver': typeof AuthenticatedDriverRouteRouteWithChildren
   '/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/super': typeof AuthenticatedSuperRouteRouteWithChildren
   '/app': typeof AuthenticatedAppRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/admin/buses': typeof AuthenticatedAdminBusesRoute
   '/admin/drivers': typeof AuthenticatedAdminDriversRoute
   '/admin/live': typeof AuthenticatedAdminLiveRoute
@@ -246,12 +253,13 @@ export interface FileRoutesByFullPath {
   '/driver/': typeof AuthenticatedDriverIndexRoute
   '/parent/': typeof AuthenticatedParentIndexRoute
   '/super/': typeof AuthenticatedSuperIndexRoute
-  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/app': typeof AuthenticatedAppRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/admin/buses': typeof AuthenticatedAdminBusesRoute
   '/admin/drivers': typeof AuthenticatedAdminDriversRoute
   '/admin/live': typeof AuthenticatedAdminLiveRoute
@@ -274,18 +282,19 @@ export interface FileRoutesByTo {
   '/driver': typeof AuthenticatedDriverIndexRoute
   '/parent': typeof AuthenticatedParentIndexRoute
   '/super': typeof AuthenticatedSuperIndexRoute
-  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
-  '/auth': typeof AuthRoute
+  '/auth': typeof AuthRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/driver': typeof AuthenticatedDriverRouteRouteWithChildren
   '/_authenticated/parent': typeof AuthenticatedParentRouteRouteWithChildren
   '/_authenticated/super': typeof AuthenticatedSuperRouteRouteWithChildren
   '/_authenticated/app': typeof AuthenticatedAppRoute
+  '/auth/callback': typeof AuthCallbackRoute
+  '/auth/reset-password': typeof AuthResetPasswordRoute
   '/_authenticated/admin/buses': typeof AuthenticatedAdminBusesRoute
   '/_authenticated/admin/drivers': typeof AuthenticatedAdminDriversRoute
   '/_authenticated/admin/live': typeof AuthenticatedAdminLiveRoute
@@ -308,7 +317,6 @@ export interface FileRoutesById {
   '/_authenticated/driver/': typeof AuthenticatedDriverIndexRoute
   '/_authenticated/parent/': typeof AuthenticatedParentIndexRoute
   '/_authenticated/super/': typeof AuthenticatedSuperIndexRoute
-  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -320,6 +328,8 @@ export interface FileRouteTypes {
     | '/parent'
     | '/super'
     | '/app'
+    | '/auth/callback'
+    | '/auth/reset-password'
     | '/admin/buses'
     | '/admin/drivers'
     | '/admin/live'
@@ -342,12 +352,13 @@ export interface FileRouteTypes {
     | '/driver/'
     | '/parent/'
     | '/super/'
-    | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/app'
+    | '/auth/callback'
+    | '/auth/reset-password'
     | '/admin/buses'
     | '/admin/drivers'
     | '/admin/live'
@@ -370,7 +381,6 @@ export interface FileRouteTypes {
     | '/driver'
     | '/parent'
     | '/super'
-    | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
     | '/'
@@ -381,6 +391,8 @@ export interface FileRouteTypes {
     | '/_authenticated/parent'
     | '/_authenticated/super'
     | '/_authenticated/app'
+    | '/auth/callback'
+    | '/auth/reset-password'
     | '/_authenticated/admin/buses'
     | '/_authenticated/admin/drivers'
     | '/_authenticated/admin/live'
@@ -403,14 +415,12 @@ export interface FileRouteTypes {
     | '/_authenticated/driver/'
     | '/_authenticated/parent/'
     | '/_authenticated/super/'
-    | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
-  AuthRoute: typeof AuthRoute
-  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
+  AuthRoute: typeof AuthRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -470,6 +480,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/super'
       preLoaderRoute: typeof AuthenticatedSuperRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/auth/reset-password': {
+      id: '/auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/auth/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
@@ -625,13 +649,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperSupportRouteImport
       parentRoute: typeof AuthenticatedSuperRouteRoute
     }
-    '/api/public/whatsapp/webhook': {
-      id: '/api/public/whatsapp/webhook'
-      path: '/api/public/whatsapp/webhook'
-      fullPath: '/api/public/whatsapp/webhook'
-      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -747,11 +764,22 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AuthRouteChildren {
+  AuthCallbackRoute: typeof AuthCallbackRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthCallbackRoute: AuthCallbackRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthRoute: AuthRoute,
-  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
+  AuthRoute: AuthRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -3,12 +3,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Bell, Home, MapPin, User, Users } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase-client";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
 import { ChildCtx } from "@/lib/parent";
 
 export const Route = createFileRoute("/_authenticated/parent")({
-  head: () => ({ meta: [{ title: "Parent – Smart School Bus" }, { name: "description", content: "Track your child's school bus live." }] }),
+  head: () => ({
+    meta: [
+      { title: "Parent – Bright Stop Tracker" },
+      { name: "description", content: "Track your child's school bus live." },
+    ],
+  }),
   component: ParentLayout,
 });
 
@@ -29,12 +34,25 @@ function ParentLayout() {
       if (!data.user) return;
       channel = supabase
         .channel(`notif-${data.user.id}-${Math.random().toString(36).slice(2)}`)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${data.user.id}` }, (p) => {
-          const n = p.new as { title: string; body: string | null; severity: string };
-          (n.severity === "critical" ? toast.error : n.severity === "warning" ? toast.warning : toast.info)(n.title, { description: n.body ?? undefined });
-          qc.invalidateQueries({ queryKey: ["notifications"] });
-          qc.invalidateQueries({ queryKey: ["boarding-today"] });
-        })
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "notifications",
+            filter: `user_id=eq.${data.user.id}`,
+          },
+          (p) => {
+            const n = p.new as { title: string; body: string | null; severity: string };
+            (n.severity === "critical"
+              ? toast.error
+              : n.severity === "warning"
+                ? toast.warning
+                : toast.info)(n.title, { description: n.body ?? undefined });
+            qc.invalidateQueries({ queryKey: ["notifications"] });
+            qc.invalidateQueries({ queryKey: ["boarding-today"] });
+          },
+        )
         .subscribe();
     });
     return () => {

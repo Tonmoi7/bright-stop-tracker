@@ -3,12 +3,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Building2, Bus, GraduationCap, Loader2, ShieldCheck, Users } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/supabase-client";
 import { useMe, ROLE_HOME, ROLE_LABEL, type Role } from "@/lib/session";
 import { Panel } from "@/components/app/bits";
 
 export const Route = createFileRoute("/_authenticated/app")({
-  head: () => ({ meta: [{ title: "Choose your dashboard – Smart School Bus" }, { name: "description", content: "Pick the dashboard you want to open." }] }),
+  head: () => ({
+    meta: [
+      { title: "Choose your dashboard – Bright Stop Tracker" },
+      { name: "description", content: "Pick the dashboard you want to open." },
+    ],
+  }),
   component: RolePicker,
 });
 
@@ -41,37 +46,64 @@ function RolePicker() {
     navigate({ to: ROLE_HOME[role] });
   }
 
-  if (isLoading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-primary" /></div>;
+  if (isLoading)
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="animate-spin text-primary" />
+      </div>
+    );
   const roles: Role[] = ["parent", "driver", "school_admin", "super_admin"];
 
   return (
     <div className="min-h-screen bg-background px-4 py-10">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-3xl font-bold">Hi {me?.profile?.full_name?.split(" ")[0] ?? "there"} 👋</h1>
-        <p className="mt-1 text-muted-foreground">Open one of your dashboards{has.size < 4 ? ", or try a role in the Greenfield demo school." : "."}</p>
+        <h1 className="text-3xl font-bold">
+          Hi {me?.profile?.full_name?.split(" ")[0] ?? "there"} 👋
+        </h1>
+        <p className="mt-1 text-muted-foreground">
+          Open one of your dashboards
+          {has.size < 4 ? ", or try a role in the Greenfield demo school." : "."}
+        </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           {roles.map((r) => (
             <Panel key={r} className="flex flex-col gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">{ICON[r]}</div>
+                <div className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">
+                  {ICON[r]}
+                </div>
                 <div>
                   <div className="font-semibold">{ROLE_LABEL[r]}</div>
                   <div className="text-xs text-muted-foreground">{DESC[r]}</div>
                 </div>
               </div>
               {has.has(r) ? (
-                <Link to={ROLE_HOME[r]} className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground">Open dashboard</Link>
+                <Link
+                  to={ROLE_HOME[r]}
+                  className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground"
+                >
+                  Open dashboard
+                </Link>
               ) : r === "super_admin" ? (
-                <p className="rounded-xl border border-dashed px-4 py-2.5 text-center text-xs text-muted-foreground">Granted by the platform owner only</p>
+                <p className="rounded-xl border border-dashed px-4 py-2.5 text-center text-xs text-muted-foreground">
+                  Granted by the platform owner only
+                </p>
               ) : (
-                <button onClick={() => joinDemo(r)} disabled={!!busy} className="flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-primary hover:bg-accent">
-                  {busy === r && <Loader2 className="size-4 animate-spin" />}Try as demo {ROLE_LABEL[r].toLowerCase()}
+                <button
+                  onClick={() => joinDemo(r)}
+                  disabled={!!busy}
+                  className="flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-primary hover:bg-accent"
+                >
+                  {busy === r && <Loader2 className="size-4 animate-spin" />}Try as demo{" "}
+                  {ROLE_LABEL[r].toLowerCase()}
                 </button>
               )}
             </Panel>
           ))}
         </div>
-        <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground"><Building2 className="size-4" />Demo roles only give access to the sample Greenfield International School.</p>
+        <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
+          <Building2 className="size-4" />
+          Demo roles only give access to the sample Greenfield International School.
+        </p>
       </div>
     </div>
   );

@@ -15,8 +15,8 @@ function loadMaps(): Promise<any> {
   if (typeof window === "undefined") return Promise.reject(new Error("ssr"));
   if (window.google?.maps?.Map) return Promise.resolve(window.google);
   if (loader) return loader;
-  const key = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
-  const channel = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"] ?? "";
+  const key = import.meta.env["VITE_GOOGLE_MAPS_API_KEY"];
+  const channel = import.meta.env["VITE_GOOGLE_MAPS_TRACKING_ID"] ?? "";
   if (!key) return Promise.reject(new Error("Google Maps key missing"));
   loader = new Promise((resolve, reject) => {
     window.__gmapsInit = () => resolve(window.google);
@@ -33,7 +33,12 @@ function loadMaps(): Promise<any> {
 }
 
 export type MapStop = LatLng & { id?: string; name: string; seq?: number; highlight?: boolean };
-export type MapBus = LatLng & { id: string; label: string; heading?: number | null; stale?: boolean };
+export type MapBus = LatLng & {
+  id: string;
+  label: string;
+  heading?: number | null;
+  stale?: boolean;
+};
 
 type Props = {
   stops?: MapStop[];
@@ -50,7 +55,15 @@ function cssVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#2563eb";
 }
 
-export function BusMap({ stops = [], school, buses = [], target, onMapClick, follow = true, className }: Props) {
+export function BusMap({
+  stops = [],
+  school,
+  buses = [],
+  target,
+  onMapClick,
+  follow = true,
+  className,
+}: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const overlays = useRef<any[]>([]);
@@ -75,7 +88,9 @@ export function BusMap({ stops = [], school, buses = [], target, onMapClick, fol
           gestureHandling: "greedy",
           styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }],
         });
-        map.current.addListener("click", (e: any) => clickRef.current?.({ lat: e.latLng.lat(), lng: e.latLng.lng() }));
+        map.current.addListener("click", (e: any) =>
+          clickRef.current?.({ lat: e.latLng.lat(), lng: e.latLng.lng() }),
+        );
         setError(null);
         setTick((t) => t + 1);
       })
@@ -98,7 +113,15 @@ export function BusMap({ stops = [], school, buses = [], target, onMapClick, fol
     const sorted = [...stops].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
     const path = [...sorted, ...(school ? [school] : [])];
     if (path.length > 1) {
-      overlays.current.push(new g.maps.Polyline({ map: map.current, path, strokeColor: primary, strokeOpacity: 0.75, strokeWeight: 5 }));
+      overlays.current.push(
+        new g.maps.Polyline({
+          map: map.current,
+          path,
+          strokeColor: primary,
+          strokeOpacity: 0.75,
+          strokeWeight: 5,
+        }),
+      );
     }
     sorted.forEach((s, i) => {
       overlays.current.push(
@@ -106,14 +129,39 @@ export function BusMap({ stops = [], school, buses = [], target, onMapClick, fol
           map: map.current,
           position: s,
           title: s.name,
-          label: { text: String(s.seq ?? i + 1), color: "#ffffff", fontSize: "11px", fontWeight: "700" },
-          icon: { path: g.maps.SymbolPath.CIRCLE, scale: s.highlight ? 12 : 9, fillColor: s.highlight ? "#f59e0b" : primary, fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 2 },
+          label: {
+            text: String(s.seq ?? i + 1),
+            color: "#ffffff",
+            fontSize: "11px",
+            fontWeight: "700",
+          },
+          icon: {
+            path: g.maps.SymbolPath.CIRCLE,
+            scale: s.highlight ? 12 : 9,
+            fillColor: s.highlight ? "#f59e0b" : primary,
+            fillOpacity: 1,
+            strokeColor: "#ffffff",
+            strokeWeight: 2,
+          },
         }),
       );
     });
     if (school) {
       overlays.current.push(
-        new g.maps.Marker({ map: map.current, position: school, title: school.name, label: { text: "🏫", fontSize: "18px" }, icon: { path: g.maps.SymbolPath.CIRCLE, scale: 15, fillColor: "#ffffff", fillOpacity: 1, strokeColor: primary, strokeWeight: 3 } }),
+        new g.maps.Marker({
+          map: map.current,
+          position: school,
+          title: school.name,
+          label: { text: "🏫", fontSize: "18px" },
+          icon: {
+            path: g.maps.SymbolPath.CIRCLE,
+            scale: 15,
+            fillColor: "#ffffff",
+            fillOpacity: 1,
+            strokeColor: primary,
+            strokeWeight: 3,
+          },
+        }),
       );
     }
     if (!fitted.current && path.length > 0) {
@@ -163,7 +211,13 @@ export function BusMap({ stops = [], school, buses = [], target, onMapClick, fol
         map: map.current,
         path: [buses[0], target],
         strokeOpacity: 0,
-        icons: [{ icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: "#f59e0b", scale: 3 }, offset: "0", repeat: "14px" }],
+        icons: [
+          {
+            icon: { path: "M 0,-1 0,1", strokeOpacity: 1, strokeColor: "#f59e0b", scale: 3 },
+            offset: "0",
+            repeat: "14px",
+          },
+        ],
       });
     }
     if (follow && buses.length === 1) map.current.panTo(buses[0]);
